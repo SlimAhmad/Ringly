@@ -63,7 +63,7 @@ Packages follow The Standard's layering:
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 11 SDK
 - Docker Desktop (optional — only needed to run a local Asterisk/coturn/Dograh dev
   stack for testing; see [docker/README.md](docker/README.md))
 

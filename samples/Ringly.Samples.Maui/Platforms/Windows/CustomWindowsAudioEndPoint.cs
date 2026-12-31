@@ -357,7 +357,7 @@ public sealed class CustomWindowsAudioEndPoint : IAudioSource, IAudioSink, IDisp
                 continue;
             }
 
-            int bytesRead = this.captureResampler.Read(buffer, 0, buffer.Length);
+            int bytesRead = this.captureResampler.Read(buffer);
 
             nextFrameDueAtMs += FrameDurationMs;
             int sleepMs = (int)(nextFrameDueAtMs - stopwatch.ElapsedMilliseconds);
@@ -452,11 +452,11 @@ public sealed class CustomWindowsAudioEndPoint : IAudioSource, IAudioSink, IDisp
         };
 
         // Same Communications-role targeting as StartAudio's capture device, for the same reason
-        // (see its own comment) — confirmed live that plain WaveOutEvent() plays through WinMM's
+        // (see its own comment) — confirmed live that plain WaveOut() plays through WinMM's
         // default device (-1, "default"), which follows the OS's general Multimedia-role output
         // and can silently differ from the Communications-role device real VoIP apps (and this
         // class's own capture side) actually use. Confirmed as a genuine live bug, not a guess:
-        // decoded remote audio was reaching WaveOutEvent.Play()="Playing" with real non-zero PCM
+        // decoded remote audio was reaching WaveOut.Play()="Playing" with real non-zero PCM
         // amplitude (WritePlayback's own diagnostics proved this) while still being completely
         // inaudible — exactly the symptom of audio correctly reaching the wrong output device.
         try
@@ -473,7 +473,7 @@ public sealed class CustomWindowsAudioEndPoint : IAudioSource, IAudioSink, IDisp
         catch (Exception exception)
         {
             Logger.LogError(exception, "Failed to select Communications-role playback device — falling back to the default output device.");
-            this.waveOut = new WaveOutEvent();
+            this.waveOut = new WaveOut();
         }
 
         this.waveOut.Init(this.waveProvider);

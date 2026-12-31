@@ -4,7 +4,7 @@ namespace Ringly.Samples.BlazorServer.Brokers.Audios;
 
 public sealed class AudioTonePlayerBroker : IAudioTonePlayerBroker, IDisposable
 {
-    private WaveOutEvent? waveOut;
+    private WaveOut? waveOut;
     private WaveFileReader? waveReader;
 
     public ValueTask PlayLoopedAsync(Stream toneWav)
@@ -13,7 +13,7 @@ public sealed class AudioTonePlayerBroker : IAudioTonePlayerBroker, IDisposable
 
         this.waveReader = new WaveFileReader(toneWav);
         var loopStream = new LoopStream(this.waveReader);
-        this.waveOut = new WaveOutEvent();
+        this.waveOut = new WaveOut();
         this.waveOut.Init(loopStream);
         this.waveOut.Play();
 
@@ -39,7 +39,7 @@ public sealed class AudioTonePlayerBroker : IAudioTonePlayerBroker, IDisposable
     public void Dispose() => this.StopPlayback();
 
     // NAudio idiom: wraps a seekable WaveStream so Read() loops back to the start indefinitely
-    // instead of stopping once the underlying stream reaches its end — WaveOutEvent has no
+    // instead of stopping once the underlying stream reaches its end — WaveOut has no
     // built-in "loop" concept of its own.
     private sealed class LoopStream : WaveStream
     {
