@@ -1,3 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The contract for AI voice agents on calls.</Description>
+  </PropertyGroup>
+
 </Project>

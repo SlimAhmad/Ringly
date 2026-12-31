@@ -7,4 +7,27 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
+  <!-- What every package shares. All of them are released together, with one version. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>Ahmad Salim</Authors>
+    <Copyright>Copyright (c) 2026 Ahmad Salim</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/SlimAhmad/Ringly</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/SlimAhmad/Ringly</RepositoryUrl>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <PackageTags>sip;voip;webrtc;calls;telephony;asterisk;twilio;call-center;softphone;maui;avalonia;blazor</PackageTags>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)docs/assets/ringly-icon-128.png"
+          Pack="true" PackagePath="icon.png" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)docs/package-readme.md"
+          Pack="true" PackagePath="README.md" Visible="false" />
+  </ItemGroup>
+
 </Project>

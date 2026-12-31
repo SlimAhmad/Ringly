@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>Makes calls through Twilio and receives its webhooks. One line of setup: AddRinglyTwilio.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- TwilioWebhookController needs ASP.NET Core MVC types (ControllerBase, [ApiController],
          IActionResult) even though this is a plain class library, not a web app — the

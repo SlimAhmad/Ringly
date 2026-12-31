@@ -1,3 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>The contracts for making calls, setting up extensions and storing phone passwords, shared by every Ringly backend.</Description>
+  </PropertyGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
+    <Description>A complete phone for Blazor WebAssembly and Blazor Server in one line: SIP voice and video calls over WebRTC.</Description>
     <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
     <!-- Asks for a try around every call to the browser. RinglyPhone already handles what they throw. -->
     <NoWarn>$(NoWarn);BL0016</NoWarn>
