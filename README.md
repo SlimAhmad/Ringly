@@ -4,7 +4,7 @@
 
 # Ringly
 
-Ringly is a pluggable, real-time calling library for .NET/MAUI apps. It gives you a
+Ringly is a pluggable, real-time calling library for .NET apps. It gives you a
 stable set of interfaces for call handling, call centers, SIP trunking, client-side
 calling, recording storage, and AI voice agents — and lets you swap the backend that
 implements them (Asterisk, Twilio, self-hosted, managed) without touching your app
@@ -54,8 +54,13 @@ Packages follow The Standard's layering:
 | `Ringly.CallCenter.Twilio` | Twilio implementation (TaskRouter TaskQueues) | [docs/call-center.md](docs/call-center.md) |
 | `Ringly.Trunking.Abstractions` | `ISipTrunkProvider` — PSTN trunking, spend/concurrency limits | [docs/trunking.md](docs/trunking.md) |
 | `Ringly.Trunking.Asterisk` | Asterisk implementation, masked-call orchestration, spend alerting | [docs/trunking.md](docs/trunking.md) |
-| `Ringly.Client.Abstractions` | `ICallClient` — client-side (MAUI) calling contract | [docs/client.md](docs/client.md) |
-| `Ringly.Client.SipSorcery` | SIPSorcery-based `ICallClient` implementation (WebRTC-capable) | [docs/client.md](docs/client.md) |
+| `Ringly.Client.Maui` | A phone for MAUI apps | [docs/client.md](docs/client.md) |
+| `Ringly.Client.Avalonia` | A phone for Avalonia apps | [docs/client.md](docs/client.md) |
+| `Ringly.Client.Blazor` | A phone in the browser, for Blazor WebAssembly and Blazor Server | [docs/client.md](docs/client.md) |
+| `Ringly.Client.Audio` | The microphone, speaker, echo cancelling and ringtones behind the first two, usable in any .NET app | [docs/client.md](docs/client.md) |
+| `Ringly.Client` | `IRinglyPhone`, which all of them share | [docs/client.md](docs/client.md) |
+| `Ringly.Client.Abstractions` | `ICallClient`, for building your own phone | [docs/client.md](docs/client.md) |
+| `Ringly.Client.SipSorcery` | `ICallClient` on SIPSorcery | [docs/client.md](docs/client.md) |
 | `Ringly.Storage.Abstractions` | `IRecordingStorageProvider` — call recording storage | [docs/storage.md](docs/storage.md) |
 | `Ringly.Storage.AzureBlob` | Azure Blob Storage implementation | [docs/storage.md](docs/storage.md) |
 | `Ringly.AiAgent.Abstractions` | `IAiVoiceAgentProvider` — AI voice agent sessions | [docs/ai-agent.md](docs/ai-agent.md) |
@@ -64,6 +69,7 @@ Packages follow The Standard's layering:
 ## Prerequisites
 
 - .NET 11 SDK
+- To build all of `Ringly.slnx`, the `maui-android` workload and the Android SDK
 - Docker Desktop (optional — only needed to run a local Asterisk/coturn/Dograh dev
   stack for testing; see [docker/README.md](docker/README.md))
 
@@ -78,15 +84,23 @@ builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
 That is the whole server setup: inject `ICallProvider`, `ICallProvisioningService` and
 `ICallCenterProvider` where you need them. For Twilio, call `AddRinglyTwilio(...)` instead.
 
+For a phone in your app, the setup is one line too. In MAUI:
+
+```csharp
+builder.Services.AddRinglyPhone(options => options.Server = "wss://calls.example.com/ws")
+    .UseMaui();
+```
+
+Avalonia and Blazor work the same way, see [docs/client.md](docs/client.md).
+
 **[docs/getting-started.md](docs/getting-started.md)** builds a small app that makes phones,
 rings them and queues callers. Each package group also has its own page, see the table above.
 
 ## Sample apps
 
-**[samples/](samples)** has three runnable apps: an ASP.NET Core Web API
-(Asterisk backend), a console app (Twilio backend), and a MAUI client
-(Android + Windows) placing a real end-to-end call between two registered
-clients. See [samples/README.md](samples/README.md).
+**[samples/](samples)** has seven runnable apps: an ASP.NET Core API on Asterisk, a console app on
+Twilio, and phones in MAUI, MAUI Blazor Hybrid, Avalonia, Blazor WebAssembly and Blazor Server. See
+[samples/README.md](samples/README.md).
 
 ## Local development stack
 

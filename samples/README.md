@@ -1,57 +1,46 @@
 # Ringly Samples
 
-Runnable apps showing Ringly end to end — one per app type/backend combination,
-each demonstrating a different side of the library. They reference the library
-packages directly via `ProjectReference` (not published NuGet packages), and
-live in their own solution (`samples/Samples.slnx`) so the core `Ringly.slnx`
-(library + tests) stays untouched.
+Runnable apps, one per kind of app. They use the library's projects directly rather than its NuGet
+packages, and have their own solution, `samples/Samples.slnx`.
 
-| Sample | App type | Backend | Demonstrates |
-|---|---|---|---|
-| [`Ringly.Samples.WebApi`](Ringly.Samples.WebApi) | ASP.NET Core Web API | Asterisk | Server-side `ICallProvider`/`ICallCenterProvider` — provisioning, queues, starting calls, cold-entry routing, agent claim/availability/broadcasts, recordings, SQL Server-backed telephony identity/device/call-history persistence |
-| [`Ringly.Samples.Console`](Ringly.Samples.Console) | Console | Twilio | The **same** interfaces, different backend — the library's core "pluggable" pitch |
-| [`Ringly.Samples.Maui`](Ringly.Samples.Maui) | .NET MAUI (Android + Windows) | Asterisk (client) | Client-side `ICallClient` — a real end-to-end audio/video call between two registered clients, XAML UI |
-| [`Ringly.Samples.BlazorHybrid`](Ringly.Samples.BlazorHybrid) | .NET MAUI Blazor Hybrid (Android + Windows) | Asterisk (client) | Same as `Ringly.Samples.Maui`, Razor UI instead of XAML, reusing the same platform audio/video endpoints directly |
-| [`Ringly.Samples.BlazorServer`](Ringly.Samples.BlazorServer) | ASP.NET Core Blazor Server (Windows) | Asterisk (client) | Same client-side call demo as a server-rendered process — real UDP sockets/local hardware, no browser-sandbox workaround needed (true Blazor WASM is explicitly out of scope) |
+| Sample | App | Shows |
+|---|---|---|
+| [`Ringly.Samples.WebApi`](Ringly.Samples.WebApi) | ASP.NET Core API, Asterisk | The server side: making extensions, queues, starting calls, agents, recordings |
+| [`Ringly.Samples.Console`](Ringly.Samples.Console) | Console, Twilio | The same interfaces with another backend |
+| [`Ringly.Samples.Avalonia`](Ringly.Samples.Avalonia) | Avalonia (Windows, macOS, Linux) | The smallest desktop phone |
+| [`Ringly.Samples.BlazorWebAssembly`](Ringly.Samples.BlazorWebAssembly) | Blazor WebAssembly | The smallest phone in a browser, with video |
+| [`Ringly.Samples.BlazorServer`](Ringly.Samples.BlazorServer) | Blazor Server | A phone in the browser, plus customer support, an agent console, departments and recordings |
+| [`Ringly.Samples.Maui`](Ringly.Samples.Maui) | MAUI (Android, Windows) | A phone app, with video |
+| [`Ringly.Samples.BlazorHybrid`](Ringly.Samples.BlazorHybrid) | MAUI Blazor Hybrid (Android, Windows) | The same in Razor, plus the support and agent screens |
 
-See [docs/call-provider.md](../docs/call-provider.md), [docs/call-center.md](../docs/call-center.md),
-and [docs/client.md](../docs/client.md) for the interfaces each sample uses.
+[docs/client.md](../docs/client.md) explains the phone they share.
 
-## Running against the local dev stack
+## Try a call
 
-The Web API, MAUI, and both Blazor samples are pre-configured for the repo's
-local Docker Asterisk/coturn/Postgres stack:
+Start the local phone server:
 
 ```bash
-cd ../docker
+cd docker
 docker compose up -d
 ```
 
-See [docker/README.md](../docker/README.md) for what that brings up (seeded test
-extension `1000`/`ringly-dev-1000`, ARI/AMI/coturn dev credentials).
-
-`Ringly.Samples.WebApi` also needs SQL Server LocalDB for its telephony
-identity/device/call-history tables (no Docker container — see its own README)
-— on first run it creates the database and applies migrations automatically.
-
-The `Ringly.Samples.BlazorHybrid`/`Ringly.Samples.BlazorServer` "Request
-support" and agent console flows need `Ringly.Samples.WebApi` running too
-(they call it over HTTP).
-
-The console sample needs a **real Twilio account** — see its own README for the
-environment variables it expects. It never places a call without an explicit
-confirmation.
-
-## Building
+Start two phones, for example these two:
 
 ```bash
-dotnet build samples/Ringly.Samples.WebApi/Ringly.Samples.WebApi.csproj
-dotnet build samples/Ringly.Samples.Console/Ringly.Samples.Console.csproj
-dotnet build samples/Ringly.Samples.BlazorServer/Ringly.Samples.BlazorServer.csproj
+dotnet run --project samples/Ringly.Samples.Avalonia
+dotnet run --project samples/Ringly.Samples.BlazorWebAssembly   # http://localhost:5260
 ```
 
-The MAUI and MAUI Blazor Hybrid samples are platform-specific and aren't
-included in a plain solution-wide build — see
-[`Ringly.Samples.Maui`'s](Ringly.Samples.Maui/README.md#build) and
-[`Ringly.Samples.BlazorHybrid`'s](Ringly.Samples.BlazorHybrid/README.md#build)
-own READMEs for their per-platform build commands.
+Sign in to one as `1000` with the password `ringly-dev-1000`, and to the other as `1001` with
+`ringly-dev-1001`. Then call `*1001` from the first. With only one phone, call `600` to hear yourself.
+
+`*` and an extension rings that phone directly. An extension without `*` goes through
+`Ringly.Samples.WebApi`, which has to be running, see
+[docker/README.md](../docker/README.md#numbers-to-call).
+
+## What else each one needs
+
+- The support, agent, department and recording screens call `Ringly.Samples.WebApi`, which also needs
+  SQL Server LocalDB, see its own README.
+- The console sample needs a real Twilio account.
+- The MAUI samples need a MAUI workload, and are built per platform, see their READMEs.
