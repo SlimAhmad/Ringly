@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Tarho.Client.Blazor\Tarho.Client.Blazor.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- HTTP client for the brokers that call Tarho.Samples.WebApi. -->
+    <PackageReference Include="RESTFulSense" Version="3.2.0" />
+  </ItemGroup>
+
+</Project>

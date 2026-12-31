@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <Description>IRinglyPhone, the phone that Ringly.Client.Maui, .Avalonia and .Blazor share.</Description>
-  </PropertyGroup>
-
-</Project>

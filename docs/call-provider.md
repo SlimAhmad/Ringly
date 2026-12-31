@@ -1,6 +1,6 @@
 # Call Provider
 
-`Ringly.Abstractions` defines the core calling contracts every backend implements.
+`Tarho.Abstractions` defines the core calling contracts every backend implements.
 Your app depends on these interfaces, not on Asterisk or Twilio directly.
 
 ```csharp
@@ -34,29 +34,29 @@ Key models: `CallParticipant { Guid Id; string SipExtension }`,
 
 `RouteToQueueAsync` needs `IQueueRegistry` too — see [call-center.md](call-center.md).
 
-## Asterisk — `Ringly.Asterisk`
+## Asterisk — `Tarho.Asterisk`
 
 ```bash
-dotnet add package Ringly.Asterisk
+dotnet add package Tarho.Asterisk
 ```
 
 ```csharp
-services.AddRinglyAsterisk(options =>
+services.AddTarhoAsterisk(options =>
 {
     options.BaseUrl = "http://localhost:8088";
-    options.Username = "ringly";
-    options.Password = "ringly-dev-ari";
+    options.Username = "tarho";
+    options.Password = "tarho-dev-ari";
     options.StasisAppName = "ride_hailing_app";
     options.DialplanContext = "ride_hailing";
     options.UseWebRtcTransport = true;   // set false for plain SIP/UDP clients
-    options.AmiUsername = "ringly";      // leave empty to do without call center events
-    options.AmiSecret = "ringly-dev-ami";
+    options.AmiUsername = "tarho";      // leave empty to do without call center events
+    options.AmiSecret = "tarho-dev-ami";
 })
 .UseInMemoryStores();
 ```
 
 It also takes a configuration section:
-`services.AddRinglyAsterisk(configuration.GetSection("Asterisk"))`. Missing settings stop the
+`services.AddTarhoAsterisk(configuration.GetSection("Asterisk"))`. Missing settings stop the
 app at startup with a message that names them.
 
 This registers `ICallProvider` and `ICallProvisioningService`, and one shared connection to
@@ -80,14 +80,14 @@ SipCredentials credentials = await provisioningService.AddClientCredentialsAsync
 
 Full walkthrough (including `RouteToQueueAsync`): [getting-started.md](getting-started.md).
 
-## Twilio — `Ringly.Twilio`
+## Twilio — `Tarho.Twilio`
 
 ```bash
-dotnet add package Ringly.Twilio
+dotnet add package Tarho.Twilio
 ```
 
 ```csharp
-services.AddRinglyTwilio(options =>
+services.AddTarhoTwilio(options =>
 {
     options.AccountSid = "AC...";
     options.AuthToken = "...";
@@ -105,11 +105,11 @@ queue — Twilio's implementation needs no `IQueueRegistry` at all, unlike Aster
 ### Inbound webhooks
 
 Twilio delivers call status events as inbound HTTP webhooks, not a persistent
-connection. `TwilioWebhookController` receives them. `AddRinglyTwilio` has already registered
+connection. `TwilioWebhookController` receives them. `AddTarhoTwilio` has already registered
 what it needs, and it checks signatures with the same Auth Token:
 
 ```csharp
-// Program.cs — Ringly.Twilio needs FrameworkReference Microsoft.AspNetCore.App,
+// Program.cs — Tarho.Twilio needs FrameworkReference Microsoft.AspNetCore.App,
 // already set on the package; your host just needs to discover the controller.
 builder.Services.AddControllers();
 

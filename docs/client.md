@@ -1,15 +1,15 @@
 # Phones in Your App
 
-Ringly gives an app a working phone in one line: signing in, calling, answering, microphone,
-speaker, echo cancelling and ringtones. The same `IRinglyPhone` works in MAUI, Avalonia and
+Tarho gives an app a working phone in one line: signing in, calling, answering, microphone,
+speaker, echo cancelling and ringtones. The same `ITarhoPhone` works in MAUI, Avalonia and
 Blazor, so a screen written for one reads the same in the others.
 
 | Your app | Package | Setup |
 |---|---|---|
-| MAUI, MAUI Blazor Hybrid | `Ringly.Client.Maui` | `AddRinglyPhone(...).UseMaui()` |
-| Avalonia | `Ringly.Client.Avalonia` | `AddRinglyPhone(...).UseAvalonia()` |
-| Blazor WebAssembly, Blazor Server | `Ringly.Client.Blazor` | `AddRinglyPhone(...)` |
-| Console, WPF, a service | `Ringly.Client.Audio` | `AddRinglyPhone(...)` |
+| MAUI, MAUI Blazor Hybrid | `Tarho.Client.Maui` | `AddTarhoPhone(...).UseMaui()` |
+| Avalonia | `Tarho.Client.Avalonia` | `AddTarhoPhone(...).UseAvalonia()` |
+| Blazor WebAssembly, Blazor Server | `Tarho.Client.Blazor` | `AddTarhoPhone(...)` |
+| Console, WPF, a service | `Tarho.Client.Audio` | `AddTarhoPhone(...)` |
 
 Until the packages are on NuGet, reference the project instead, as in
 [getting-started.md](getting-started.md).
@@ -20,11 +20,11 @@ see [getting-started.md](getting-started.md) and [call-provider.md](call-provide
 ## MAUI
 
 ```csharp
-builder.Services.AddRinglyPhone(options => options.Server = "wss://calls.example.com/ws")
+builder.Services.AddTarhoPhone(options => options.Server = "wss://calls.example.com/ws")
     .UseMaui();
 ```
 
-Then take `IRinglyPhone` in a page's constructor and bind to it. MAUI asks for the microphone at the
+Then take `ITarhoPhone` in a page's constructor and bind to it. MAUI asks for the microphone at the
 first call.
 
 - **Android**: add `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` and `INTERNET` to `AndroidManifest.xml`.
@@ -33,43 +33,43 @@ first call.
 ## Avalonia
 
 ```csharp
-services.AddRinglyPhone(options => options.Server = "wss://calls.example.com/ws")
+services.AddTarhoPhone(options => options.Server = "wss://calls.example.com/ws")
     .UseAvalonia();
 ```
 
-Set `IRinglyPhone` as the `DataContext` of your window. Android and iPhone apps ask for the
+Set `ITarhoPhone` as the `DataContext` of your window. Android and iPhone apps ask for the
 microphone from their own code: pass that as `UseAvalonia(requestMicrophoneAsync)`.
 
 ## Blazor
 
 ```csharp
-builder.Services.AddRinglyPhone(options => options.Server = "wss://calls.example.com/ws");
+builder.Services.AddTarhoPhone(options => options.Server = "wss://calls.example.com/ws");
 ```
 
 ```razor
-@using Ringly.Client
-@using Ringly.Client.Blazor
-@inject IRinglyPhone Phone
+@using Tarho.Client
+@using Tarho.Client.Blazor
+@inject ITarhoPhone Phone
 
-<RinglyPhoneView Context="phone">
+<TarhoPhoneView Context="phone">
     <p>@phone.State @phone.RemoteExtension</p>
 
     @if (phone.IsRinging)
     {
         <button @onclick="() => Phone.AnswerAsync().AsTask()">Answer</button>
     }
-</RinglyPhoneView>
+</TarhoPhoneView>
 ```
 
-`RinglyPhoneView` draws its content again whenever the phone changes. The call runs in the browser
+`TarhoPhoneView` draws its content again whenever the phone changes. The call runs in the browser
 itself, over WebRTC, so no sound passes through your server. Each open page has its own phone.
 
 - `Server` is the address as the **browser** reaches it, and has to start with `wss://` or `ws://`.
 - Browsers allow the microphone only on `https` pages and on `localhost`. An `https` page can only
   reach a `wss://` server.
 - In Blazor Server and Blazor Web Apps, the component needs an interactive render mode.
-- For video, call with `includeVideo: true` and put `<RinglyVideo />` (the other side) and
-  `<RinglyVideo IsLocal="true" />` (your own camera) on the page.
+- For video, call with `includeVideo: true` and put `<TarhoVideo />` (the other side) and
+  `<TarhoVideo IsLocal="true" />` (your own camera) on the page.
 - Tested in Chromium. Safari and Firefox haven't been tried yet.
 
 ## Using the phone
@@ -117,15 +117,15 @@ one in production.
 
 ## Video outside Blazor
 
-Register your camera as SIPSorcery's `IVideoSource` and your decoder as `IVideoSink`, and Ringly picks
-them up. [Ringly.Samples.Maui](../samples/Ringly.Samples.Maui) does this for Windows and Android.
+Register your camera as SIPSorcery's `IVideoSource` and your decoder as `IVideoSink`, and Tarho picks
+them up. [Tarho.Samples.Maui](../samples/Tarho.Samples.Maui) does this for Windows and Android.
 
 ## Building your own phone
 
-`IRinglyPhone` sits on parts you can replace by registering your own:
+`ITarhoPhone` sits on parts you can replace by registering your own:
 
-- `ICallClient` (`Ringly.Client`) signs in and carries calls. `SipSorceryCallClient` in
-  `Ringly.Client.Audio` is the one used outside the browser. It needs an `IAudioSource` and an
+- `ICallClient` (`Tarho.Client`) signs in and carries calls. `SipSorceryCallClient` in
+  `Tarho.Client.Audio` is the one used outside the browser. It needs an `IAudioSource` and an
   `IAudioSink`, which the same package brings.
-- `IPhonePlatform` (`Ringly.Client`) asks for the microphone and updates the screen on the right thread.
-- `IRingtonePlayer` (`Ringly.Client`) plays the ringtones.
+- `IPhonePlatform` (`Tarho.Client`) asks for the microphone and updates the screen on the right thread.
+- `IRingtonePlayer` (`Tarho.Client`) plays the ringtones.

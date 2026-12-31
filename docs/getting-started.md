@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/ringly-icon-128.png" alt="Ringly" width="64" height="64">
+  <img src="assets/tarho-icon-128.png" alt="Tarho" width="64" height="64">
 </p>
 
 # Getting Started
@@ -11,13 +11,13 @@ linked from the [README](../README.md).
 ## 1. Start Asterisk
 
 ```bash
-git clone https://github.com/SlimAhmad/Ringly
-cd Ringly/docker
+git clone https://github.com/SlimAhmad/Tarho
+cd Tarho/docker
 docker compose up -d
 ```
 
 This gives you Asterisk 23.4.1 on `localhost:8088`, with test phones already set up
-(extension `1000`, password `ringly-dev-1000`, and four more). See
+(extension `1000`, password `tarho-dev-1000`, and four more). See
 [docker/README.md](../docker/README.md). If you run your own Asterisk, skip this and use
 its address and users in step 3.
 
@@ -26,25 +26,25 @@ its address and users in step 3.
 ```bash
 dotnet new web -n MyCalls
 cd MyCalls
-dotnet add package Ringly.Asterisk
+dotnet add package Tarho.Asterisk
 ```
 
 Until the packages are on NuGet, reference the project instead:
-`dotnet add reference ../Ringly/Ringly.Asterisk`.
+`dotnet add reference ../Tarho/Tarho.Asterisk`.
 
-## 3. Register Ringly
+## 3. Register Tarho
 
 Replace `Program.cs` with this. It is the whole app:
 
 ```csharp
-using Ringly.Abstractions;
-using Ringly.Abstractions.Models;
-using Ringly.CallCenter.Abstractions;
-using Ringly.CallCenter.Abstractions.Models;
+using Tarho.Abstractions;
+using Tarho.Abstractions.Models;
+using Tarho.CallCenter.Abstractions;
+using Tarho.CallCenter.Abstractions.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
+builder.Services.AddTarhoAsterisk(builder.Configuration.GetSection("Asterisk"))
     .UseInMemoryStores()
     .AddCallCenter();
 
@@ -87,12 +87,12 @@ Add the settings to `appsettings.json`:
 ```json
 "Asterisk": {
   "BaseUrl": "http://localhost:8088",
-  "Username": "ringly",
-  "Password": "ringly-dev-ari",
+  "Username": "tarho",
+  "Password": "tarho-dev-ari",
   "StasisAppName": "ride_hailing_app",
   "DialplanContext": "ride_hailing",
-  "AmiUsername": "ringly",
-  "AmiSecret": "ringly-dev-ami"
+  "AmiUsername": "tarho",
+  "AmiSecret": "tarho-dev-ami"
 }
 ```
 
@@ -119,7 +119,7 @@ one of the [sample apps](../samples).
 - **`/calls` answers 500 and the log says `Allocation failed`:** that is Asterisk's way of saying
   the phone isn't signed in.
 - **A setting is missing or wrong:** the app doesn't start, and the error names the setting.
-- **Asterisk can't be reached:** the log says so, with the address and the reason, and Ringly
+- **Asterisk can't be reached:** the log says so, with the address and the reason, and Tarho
   keeps trying. It logs `connected to Asterisk (ARI)` once it is through.
 - **The AMI user is refused:** the log says which user. AMI only adds call center events, so
   leave `AmiUsername` empty if you don't need them.
@@ -128,7 +128,7 @@ one of the [sample apps](../samples).
 
 | You write | You can inject |
 |---|---|
-| `AddRinglyAsterisk(...)` | `ICallProvider`, `ICallProvisioningService` |
+| `AddTarhoAsterisk(...)` | `ICallProvider`, `ICallProvisioningService` |
 | `.UseInMemoryStores()` | `ISipCredentialsStore`, `IQueueRegistry` |
 | `.AddCallCenter()` | `ICallCenterProvider` |
 
@@ -136,20 +136,20 @@ one of the [sample apps](../samples).
 small classes that save to your own database, and use them instead:
 
 ```csharp
-builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
+builder.Services.AddTarhoAsterisk(builder.Configuration.GetSection("Asterisk"))
     .UseSipCredentialsStore<SqlSipCredentialsStore>()
     .UseQueueRegistry<SqlQueueRegistry>()
     .AddCallCenter();
 ```
 
 The Web API sample has both, saving to SQL Server:
-[SqlSipCredentialsStore](../samples/Ringly.Samples.WebApi/SqlSipCredentialsStore.cs) and
-[SqlQueueRegistry](../samples/Ringly.Samples.WebApi/SqlQueueRegistry.cs).
+[SqlSipCredentialsStore](../samples/Tarho.Samples.WebApi/SqlSipCredentialsStore.cs) and
+[SqlQueueRegistry](../samples/Tarho.Samples.WebApi/SqlQueueRegistry.cs).
 
-Anything you register yourself before calling `AddRinglyAsterisk`, such as your own
+Anything you register yourself before calling `AddTarhoAsterisk`, such as your own
 `ILoggingBroker`, is kept.
 
-To use Twilio instead, swap the package and call `AddRinglyTwilio(...)`. The interfaces your
+To use Twilio instead, swap the package and call `AddTarhoTwilio(...)`. The interfaces your
 app uses stay the same. See [call-provider.md](call-provider.md).
 
 ## Next steps

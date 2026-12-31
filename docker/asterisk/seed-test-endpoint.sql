@@ -2,7 +2,7 @@
 -- realtime tables (ps_endpoints/ps_auths/ps_aors), exercising the same tables
 -- row #7's InsertSipEndpointConfigAsync writes to via the ARI dynamic config
 -- PUT, without requiring the broker code to be running. Two endpoints (not
--- just one) so samples/Ringly.Samples.Maui's two-instance call demo has a
+-- just one) so samples/Tarho.Samples.Maui's two-instance call demo has a
 -- second, ready-to-use extension without depending on the dynamic
 -- provisioning path — see docs/getting-started.md's/row #21's note that
 -- endpoint creation via the ARI PUT is blocked by a confirmed upstream
@@ -24,12 +24,12 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO ps_auths (id, auth_type, username, password)
 VALUES
-    ('1000', 'userpass', '1000', 'ringly-dev-1000'),
-    ('1001', 'userpass', '1001', 'ringly-dev-1001'),
-    ('1002', 'userpass', '1002', 'ringly-dev-1002'),
-    ('1003', 'userpass', '1003', 'ringly-dev-1003'),
-    ('1004', 'userpass', '1004', 'ringly-dev-1004'),
-    ('supportregistrar', 'userpass', 'supportregistrar', 'ringly-dev-supportregistrar')
+    ('1000', 'userpass', '1000', 'tarho-dev-1000'),
+    ('1001', 'userpass', '1001', 'tarho-dev-1001'),
+    ('1002', 'userpass', '1002', 'tarho-dev-1002'),
+    ('1003', 'userpass', '1003', 'tarho-dev-1003'),
+    ('1004', 'userpass', '1004', 'tarho-dev-1004'),
+    ('supportregistrar', 'userpass', 'supportregistrar', 'tarho-dev-supportregistrar')
 ON CONFLICT (id) DO NOTHING;
 
 -- allow includes vp8 alongside the audio codecs — confirmed live that without it, Asterisk's

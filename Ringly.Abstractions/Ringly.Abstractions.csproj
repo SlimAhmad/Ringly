@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <Description>The contracts every Ringly backend shares: calls, extensions, queues, trunks, recordings and AI voice agents.</Description>
-  </PropertyGroup>
-
-</Project>

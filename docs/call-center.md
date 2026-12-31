@@ -1,6 +1,6 @@
 # Call Center
 
-`Ringly.Abstractions` defines queue and transfer contracts:
+`Tarho.Abstractions` defines queue and transfer contracts:
 
 ```csharp
 public partial interface ICallCenterProvider
@@ -13,7 +13,7 @@ public partial interface ICallCenterProvider
     ValueTask SendTransferProgressAsync(string channelId, TransferState state);
 }
 
-// App-owned — no implementation ships from Ringly.
+// App-owned — no implementation ships from Tarho.
 public interface IQueueRegistry
 {
     ValueTask<HoldingBridge?> RetrieveByNameAsync(string queueName);
@@ -24,18 +24,18 @@ public interface IQueueRegistry
 Models: `QueueConfig { string Name; string MusicOnHoldClass }`,
 `HoldingBridge { string BridgeId; string QueueName }`.
 
-## Asterisk — `Ringly.Asterisk`
+## Asterisk — `Tarho.Asterisk`
 
 A queue is an Asterisk "holding" bridge; `CreateQueueAsync` also registers it into
 `IQueueRegistry` so `ICallProvider.RouteToQueueAsync` (see
 [call-provider.md](call-provider.md)) can find it by name later.
 
 ```bash
-dotnet add package Ringly.Asterisk
+dotnet add package Tarho.Asterisk
 ```
 
 ```csharp
-services.AddRinglyAsterisk(configuration.GetSection("Asterisk"))
+services.AddTarhoAsterisk(configuration.GetSection("Asterisk"))
     .UseInMemoryStores()      // or .UseQueueRegistry<YourQueueRegistry>()
     .AddCallCenter();
 ```
@@ -52,16 +52,16 @@ callCenterProvider.StreamTransferRequests().Subscribe(async transferEvent =>
 });
 ```
 
-## Twilio — `Ringly.Twilio`
+## Twilio — `Tarho.Twilio`
 
 A queue maps to a Twilio TaskRouter TaskQueue.
 
 ```bash
-dotnet add package Ringly.Twilio
+dotnet add package Tarho.Twilio
 ```
 
 ```csharp
-services.AddRinglyTwilio(configuration.GetSection("Twilio"))
+services.AddTarhoTwilio(configuration.GetSection("Twilio"))
     .UseInMemoryStores()
     .AddCallCenter();
 ```

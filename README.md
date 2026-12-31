@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/ringly-icon-512.png" alt="Ringly" width="128" height="128">
+  <img src="docs/assets/tarho-icon-512.png" alt="Tarho" width="128" height="128">
 </p>
 
-# Ringly
+# Tarho
 
-Ringly is a pluggable, real-time calling library for .NET apps. It gives you a
+Tarho is a pluggable, real-time calling library for .NET apps. It gives you a
 stable set of interfaces for call handling, call centers, SIP trunking, client-side
 calling, recording storage, and AI voice agents — and lets you swap the backend that
 implements them (Asterisk, Twilio, self-hosted, managed) without touching your app
@@ -15,15 +15,15 @@ layered architecture and TDD discipline.
 
 ## Why "pluggable"
 
-Every capability is defined as an interface in `Ringly.Abstractions`, with one or more
+Every capability is defined as an interface in `Tarho.Abstractions`, with one or more
 backend packages implementing it:
 
 | Interface | Asterisk | Twilio |
 |---|---|---|
-| `ICallProvider` (start a call, route to a queue) | `Ringly.Asterisk` | `Ringly.Twilio` |
-| `ICallCenterProvider` (queues, transfers) | `Ringly.Asterisk` | `Ringly.Twilio` |
-| `ISipTrunkProvider` (PSTN trunking, spend limits) | `Ringly.Asterisk` | — |
-| `IAiVoiceAgentProvider` (AI voice agents) | — | `Ringly.Twilio` |
+| `ICallProvider` (start a call, route to a queue) | `Tarho.Asterisk` | `Tarho.Twilio` |
+| `ICallCenterProvider` (queues, transfers) | `Tarho.Asterisk` | `Tarho.Twilio` |
+| `ISipTrunkProvider` (PSTN trunking, spend limits) | `Tarho.Asterisk` | — |
+| `IAiVoiceAgentProvider` (AI voice agents) | — | `Tarho.Twilio` |
 
 Your app depends on the interface and picks a backend package at
 startup, via ordinary DI registration. Nothing else in your app needs to know or
@@ -38,7 +38,7 @@ Packages follow The Standard's layering:
   Not unit-tested; verified against the real thing.
 - **Foundation services** (`AsteriskCallFoundationService`, `TwilioCallProvider`, ...)
   — one broker each, validation + exception mapping, fully unit-tested. These are
-  what implement the public interfaces in `Ringly.Abstractions`.
+  what implement the public interfaces in `Tarho.Abstractions`.
 - **Processing / Orchestration services** — compose multiple foundation services for
   higher-level flows (e.g. `MaskedCallOrchestrationService`, `RecordingOrchestrationService`).
 
@@ -48,38 +48,38 @@ Nine packages. An app installs one or two of them, and NuGet brings the rest.
 
 | Package | What it gives you | Docs |
 |---|---|---|
-| `Ringly.Asterisk` | Calls, extensions, queues, transfers and phone numbers on Asterisk | [calls](docs/call-provider.md), [queues](docs/call-center.md), [phone numbers](docs/trunking.md) |
-| `Ringly.Twilio` | Calls, queues, transfers, AI voice agents and webhooks on Twilio | [calls](docs/call-provider.md), [queues](docs/call-center.md), [AI agents](docs/ai-agent.md) |
-| `Ringly.Storage.AzureBlob` | Call recordings kept in Azure Blob Storage | [recordings](docs/storage.md) |
-| `Ringly.Client.Maui` | A phone for MAUI apps | [phones](docs/client.md) |
-| `Ringly.Client.Avalonia` | A phone for Avalonia apps | [phones](docs/client.md) |
-| `Ringly.Client.Blazor` | A phone in the browser, for Blazor WebAssembly and Blazor Server | [phones](docs/client.md) |
-| `Ringly.Client.Audio` | A phone for any other .NET app: SIP calls, microphone, speaker, echo cancelling and ringtones. The MAUI and Avalonia phones are built on it | [phones](docs/client.md) |
-| `Ringly.Client` | `IRinglyPhone`, which every phone shares, and `ICallClient` for building your own | [phones](docs/client.md) |
-| `Ringly.Abstractions` | The contracts every backend shares, to build a backend of your own | [calls](docs/call-provider.md) |
+| `Tarho.Asterisk` | Calls, extensions, queues, transfers and phone numbers on Asterisk | [calls](docs/call-provider.md), [queues](docs/call-center.md), [phone numbers](docs/trunking.md) |
+| `Tarho.Twilio` | Calls, queues, transfers, AI voice agents and webhooks on Twilio | [calls](docs/call-provider.md), [queues](docs/call-center.md), [AI agents](docs/ai-agent.md) |
+| `Tarho.Storage.AzureBlob` | Call recordings kept in Azure Blob Storage | [recordings](docs/storage.md) |
+| `Tarho.Client.Maui` | A phone for MAUI apps | [phones](docs/client.md) |
+| `Tarho.Client.Avalonia` | A phone for Avalonia apps | [phones](docs/client.md) |
+| `Tarho.Client.Blazor` | A phone in the browser, for Blazor WebAssembly and Blazor Server | [phones](docs/client.md) |
+| `Tarho.Client.Audio` | A phone for any other .NET app: SIP calls, microphone, speaker, echo cancelling and ringtones. The MAUI and Avalonia phones are built on it | [phones](docs/client.md) |
+| `Tarho.Client` | `ITarhoPhone`, which every phone shares, and `ICallClient` for building your own | [phones](docs/client.md) |
+| `Tarho.Abstractions` | The contracts every backend shares, to build a backend of your own | [calls](docs/call-provider.md) |
 
 ## Prerequisites
 
 - .NET 11 SDK
-- To build all of `Ringly.slnx`, the `maui-android` workload and the Android SDK
+- To build all of `Tarho.slnx`, the `maui-android` workload and the Android SDK
 - Docker Desktop (optional — only needed to run a local Asterisk/coturn/Dograh dev
   stack for testing; see [docker/README.md](docker/README.md))
 
 ## Getting started
 
 ```csharp
-builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
+builder.Services.AddTarhoAsterisk(builder.Configuration.GetSection("Asterisk"))
     .UseInMemoryStores()
     .AddCallCenter();
 ```
 
 That is the whole server setup: inject `ICallProvider`, `ICallProvisioningService` and
-`ICallCenterProvider` where you need them. For Twilio, call `AddRinglyTwilio(...)` instead.
+`ICallCenterProvider` where you need them. For Twilio, call `AddTarhoTwilio(...)` instead.
 
 For a phone in your app, the setup is one line too. In MAUI:
 
 ```csharp
-builder.Services.AddRinglyPhone(options => options.Server = "wss://calls.example.com/ws")
+builder.Services.AddTarhoPhone(options => options.Server = "wss://calls.example.com/ws")
     .UseMaui();
 ```
 
@@ -110,6 +110,6 @@ docker compose up -d
 All packages share the version in `Directory.Build.props`. Raise it, then:
 
 ```bash
-dotnet pack Ringly.slnx -c Release -o packages
+dotnet pack Tarho.slnx -c Release -o packages
 dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key YOUR_KEY
 ```

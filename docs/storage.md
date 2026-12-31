@@ -1,6 +1,6 @@
 # Recording Storage
 
-`Ringly.Abstractions` defines where finished call recordings end up:
+`Tarho.Abstractions` defines where finished call recordings end up:
 
 ```csharp
 public interface IRecordingStorageProvider
@@ -12,14 +12,14 @@ public interface IRecordingStorageProvider
 }
 ```
 
-## Azure Blob Storage — `Ringly.Storage.AzureBlob`
+## Azure Blob Storage — `Tarho.Storage.AzureBlob`
 
 ```bash
-dotnet add package Ringly.Storage.AzureBlob
+dotnet add package Tarho.Storage.AzureBlob
 ```
 
 ```csharp
-services.AddRinglyAzureBlobStorage(options =>
+services.AddTarhoAzureBlobStorage(options =>
 {
     options.ConnectionString = "..."; // Azure Storage account connection string
     options.ContainerName = "call-recordings";
@@ -37,7 +37,7 @@ Uri temporaryLink = await recordingStorageProvider.GenerateTemporaryAccessUrlAsy
 
 ## Wiring it to Asterisk's recording pipeline
 
-`Ringly.Asterisk` has `RecordingOrchestrationService`, which uploads a finished
+`Tarho.Asterisk` has `RecordingOrchestrationService`, which uploads a finished
 Asterisk recording (from its local spool directory) through whichever
 `IRecordingStorageProvider` you've registered:
 
@@ -51,7 +51,7 @@ services.AddScoped<IRecordingOrchestrationService, RecordingOrchestrationService
 ```csharp
 public RecordingOrchestrationService(
     IRecordingStorageProvider recordingStorageProvider,
-    ILoggingBroker loggingBroker,      // Ringly.Asterisk.Brokers.ILoggingBroker
+    ILoggingBroker loggingBroker,      // Tarho.Asterisk.Brokers.ILoggingBroker
     IOptions<RecordingPipelineOptions> options)
 ```
 

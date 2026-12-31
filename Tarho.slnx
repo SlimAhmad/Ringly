@@ -1,0 +1,21 @@
+<Solution>
+  <Project Path="Tarho.Abstractions.Tests.Unit/Tarho.Abstractions.Tests.Unit.csproj" />
+  <Project Path="Tarho.Abstractions/Tarho.Abstractions.csproj" />
+  <Project Path="Tarho.Asterisk.Tests.Acceptance/Tarho.Asterisk.Tests.Acceptance.csproj" />
+  <Project Path="Tarho.Asterisk.Tests.Unit/Tarho.Asterisk.Tests.Unit.csproj" />
+  <Project Path="Tarho.Asterisk/Tarho.Asterisk.csproj" />
+  <Project Path="Tarho.Client.Audio/Tarho.Client.Audio.csproj" />
+  <Project Path="Tarho.Client.Avalonia/Tarho.Client.Avalonia.csproj" />
+  <Project Path="Tarho.Client.Blazor.Tests.Acceptance/Tarho.Client.Blazor.Tests.Acceptance.csproj" />
+  <Project Path="Tarho.Client.Blazor.Tests.Unit/Tarho.Client.Blazor.Tests.Unit.csproj" />
+  <Project Path="Tarho.Client.Blazor/Tarho.Client.Blazor.csproj" />
+  <Project Path="Tarho.Client.Maui/Tarho.Client.Maui.csproj" />
+  <Project Path="Tarho.Client.Tests.Acceptance/Tarho.Client.Tests.Acceptance.csproj" />
+  <Project Path="Tarho.Client.Tests.Unit/Tarho.Client.Tests.Unit.csproj" />
+  <Project Path="Tarho.Client/Tarho.Client.csproj" />
+  <Project Path="Tarho.Storage.AzureBlob.Tests.Unit/Tarho.Storage.AzureBlob.Tests.Unit.csproj" />
+  <Project Path="Tarho.Storage.AzureBlob/Tarho.Storage.AzureBlob.csproj" />
+  <Project Path="Tarho.Twilio.Tests.Acceptance/Tarho.Twilio.Tests.Acceptance.csproj" />
+  <Project Path="Tarho.Twilio.Tests.Unit/Tarho.Twilio.Tests.Unit.csproj" />
+  <Project Path="Tarho.Twilio/Tarho.Twilio.csproj" />
+</Solution>
