@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <Description>The contract for a SIP client inside an app. Most apps want Ringly.Client.Maui, .Avalonia or .Blazor instead.</Description>
-  </PropertyGroup>
-
-</Project>

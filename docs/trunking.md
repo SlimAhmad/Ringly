@@ -1,6 +1,6 @@
 # SIP Trunking
 
-`Ringly.Trunking.Abstractions` defines PSTN trunking contracts — dialing out through
+`Ringly.Abstractions` defines PSTN trunking contracts — dialing out through
 a real phone number provider, inbound masked calling, and spend/concurrency limits.
 Asterisk-only in this repo today; there's no Twilio trunking implementation.
 
@@ -45,14 +45,14 @@ public class MaskingSession
 }
 ```
 
-## Asterisk — `Ringly.Trunking.Asterisk`
+## Asterisk — `Ringly.Asterisk`
 
 ```bash
-dotnet add package Ringly.Trunking.Asterisk
+dotnet add package Ringly.Asterisk
 ```
 
-`Ringly.Trunking.Asterisk` keeps its own ARI connection, deliberately separate from
-`Ringly.Asterisk`'s — trunking is treated as its own concern with its own broker.
+Trunking keeps its own ARI connection, deliberately separate from the one calls and queues
+use — it is treated as its own concern with its own broker.
 
 ```csharp
 services.AddRinglyTrunking(options =>

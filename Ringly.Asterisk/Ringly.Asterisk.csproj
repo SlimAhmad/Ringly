@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Makes calls and sets up extensions on Asterisk, over ARI and AMI. One line of setup: AddRinglyAsterisk.</Description>
+    <Description>Calls, extensions, queues, transfers and phone numbers on Asterisk. One line of setup: AddRinglyAsterisk.</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,8 +19,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ringly.Abstractions\Ringly.Abstractions.csproj" />
-    <ProjectReference Include="..\Ringly.CallCenter.Abstractions\Ringly.CallCenter.Abstractions.csproj" />
-    <ProjectReference Include="..\Ringly.Storage.Abstractions\Ringly.Storage.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

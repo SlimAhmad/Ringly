@@ -1,6 +1,6 @@
 # Call Center
 
-`Ringly.CallCenter.Abstractions` defines queue and transfer contracts:
+`Ringly.Abstractions` defines queue and transfer contracts:
 
 ```csharp
 public partial interface ICallCenterProvider
@@ -24,14 +24,14 @@ public interface IQueueRegistry
 Models: `QueueConfig { string Name; string MusicOnHoldClass }`,
 `HoldingBridge { string BridgeId; string QueueName }`.
 
-## Asterisk — `Ringly.CallCenter.Asterisk`
+## Asterisk — `Ringly.Asterisk`
 
 A queue is an Asterisk "holding" bridge; `CreateQueueAsync` also registers it into
 `IQueueRegistry` so `ICallProvider.RouteToQueueAsync` (see
 [call-provider.md](call-provider.md)) can find it by name later.
 
 ```bash
-dotnet add package Ringly.CallCenter.Asterisk
+dotnet add package Ringly.Asterisk
 ```
 
 ```csharp
@@ -52,12 +52,12 @@ callCenterProvider.StreamTransferRequests().Subscribe(async transferEvent =>
 });
 ```
 
-## Twilio — `Ringly.CallCenter.Twilio`
+## Twilio — `Ringly.Twilio`
 
 A queue maps to a Twilio TaskRouter TaskQueue.
 
 ```bash
-dotnet add package Ringly.CallCenter.Twilio
+dotnet add package Ringly.Twilio
 ```
 
 ```csharp

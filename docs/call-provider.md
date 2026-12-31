@@ -32,8 +32,7 @@ Key models: `CallParticipant { Guid Id; string SipExtension }`,
 `CallSession { Guid CallSessionId; string BridgeId; Guid TripId; string CustomerChannelId }`,
 `SipCredentials { Guid ClientId; string Extension; string Password }`.
 
-`RouteToQueueAsync` needs `IQueueRegistry` too (from `Ringly.CallCenter.Abstractions`)
-— see [call-center.md](call-center.md).
+`RouteToQueueAsync` needs `IQueueRegistry` too — see [call-center.md](call-center.md).
 
 ## Asterisk — `Ringly.Asterisk`
 

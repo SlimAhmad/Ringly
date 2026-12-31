@@ -70,7 +70,7 @@
 		<PackageReference Include="Shiny.Maui.Controls.Camera" Version="1.0.2" />
 		<!-- Pure managed C# VP8 codec (no native binaries/PInvoke) for video calling — same
 		     vendor/version family as the SIPSorcery/SIPSorceryMedia.Abstractions packages already used
-		     by Ringly.Client.SipSorcery, and genuinely cross-platform (Windows + Android from one
+		     by Ringly.Client.Audio, and genuinely cross-platform (Windows + Android from one
 		     package), unlike SIPSorceryMedia.Encoders' VP8 (Windows-only native libvpx binaries). -->
 		<PackageReference Include="SIPSorcery.VP8" Version="11.0.1" />
 	</ItemGroup>

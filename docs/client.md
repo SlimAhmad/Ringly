@@ -124,8 +124,8 @@ them up. [Ringly.Samples.Maui](../samples/Ringly.Samples.Maui) does this for Win
 
 `IRinglyPhone` sits on parts you can replace by registering your own:
 
-- `ICallClient` (`Ringly.Client.Abstractions`) signs in and carries calls. `SipSorceryCallClient` in
-  `Ringly.Client.SipSorcery` is the one used outside the browser. It needs an `IAudioSource` and an
-  `IAudioSink`, which `Ringly.Client.Audio` brings.
+- `ICallClient` (`Ringly.Client`) signs in and carries calls. `SipSorceryCallClient` in
+  `Ringly.Client.Audio` is the one used outside the browser. It needs an `IAudioSource` and an
+  `IAudioSink`, which the same package brings.
 - `IPhonePlatform` (`Ringly.Client`) asks for the microphone and updates the screen on the right thread.
 - `IRingtonePlayer` (`Ringly.Client`) plays the ringtones.

@@ -1,6 +1,6 @@
 # Recording Storage
 
-`Ringly.Storage.Abstractions` defines where finished call recordings end up:
+`Ringly.Abstractions` defines where finished call recordings end up:
 
 ```csharp
 public interface IRecordingStorageProvider

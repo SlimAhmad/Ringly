@@ -4,8 +4,4 @@
     <Description>IRinglyPhone, the phone that Ringly.Client.Maui, .Avalonia and .Blazor share.</Description>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Ringly.Client.Abstractions\Ringly.Client.Abstractions.csproj" />
-  </ItemGroup>
-
 </Project>
