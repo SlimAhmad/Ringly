@@ -4,12 +4,14 @@ using System.Net.WebSockets;
 using System.Reactive.Subjects;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using RESTFulSense.Clients;
 
 namespace Ringly.Asterisk.Brokers;
 
-public partial class AsteriskBroker : IAsteriskBroker
+public partial class AsteriskBroker : IAsteriskBroker, IDisposable
 {
     private static readonly TimeSpan InitialReconnectDelay = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MaxReconnectDelay = TimeSpan.FromSeconds(30);
@@ -19,9 +21,13 @@ public partial class AsteriskBroker : IAsteriskBroker
     private readonly Subject<JsonElement> ariEvents;
     private readonly Subject<IReadOnlyDictionary<string, string>> amiEvents;
     private readonly AsteriskOptions asteriskOptions;
+    private readonly ILogger<AsteriskBroker> logger;
+    private readonly CancellationTokenSource disposal;
 
-    public AsteriskBroker(IOptions<AsteriskOptions> options)
+    public AsteriskBroker(IOptions<AsteriskOptions> options, ILogger<AsteriskBroker>? logger = null)
     {
+        this.logger = logger ?? NullLogger<AsteriskBroker>.Instance;
+        this.disposal = new CancellationTokenSource();
         AsteriskOptions asteriskOptions = options.Value;
         this.asteriskOptions = asteriskOptions;
 
@@ -45,37 +51,81 @@ public partial class AsteriskBroker : IAsteriskBroker
         this.amiEvents = new Subject<IReadOnlyDictionary<string, string>>();
 
         // Independent reconnect loops per §5.9 — a dropped AMI connection must not kill the ARI stream.
-        _ = this.RunWithReconnectAsync(() => this.ConnectAriEventsAsync(asteriskOptions));
-        _ = this.RunWithReconnectAsync(() => this.ConnectAmiEventsAsync(asteriskOptions));
-    }
+        _ = this.RunWithReconnectAsync("ARI", this.ConnectAriEventsAsync, this.disposal.Token);
 
-    private async Task RunWithReconnectAsync(Func<Task> connectAsync)
-    {
-        TimeSpan delay = InitialReconnectDelay;
-
-        while (true)
+        // AMI only adds call center events, so an app without an AMI user does without it.
+        if (string.IsNullOrWhiteSpace(asteriskOptions.AmiUsername))
         {
-            try
-            {
-                await connectAsync();
-                delay = InitialReconnectDelay;
-            }
-            catch
-            {
-                // Connection dropped or failed to establish — retry with backoff below.
-                // Not business-exception handling: this keeps the reconnect loop alive per §5.9,
-                // it does not translate or suppress a domain-meaningful failure.
-            }
-
-            await Task.Delay(delay);
-            delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, MaxReconnectDelay.TotalSeconds));
+            this.logger.LogInformation(
+                "Ringly: no AMI user is set, so AMI call center events are off.");
+        }
+        else
+        {
+            _ = this.RunWithReconnectAsync("AMI", this.ConnectAmiEventsAsync, this.disposal.Token);
         }
     }
 
-    private async Task ConnectAriEventsAsync(AsteriskOptions asteriskOptions)
+    public void Dispose()
+    {
+        if (this.disposal.IsCancellationRequested)
+        {
+            return;
+        }
+
+        this.disposal.Cancel();
+        this.httpClient.Dispose();
+    }
+
+    private async Task RunWithReconnectAsync(
+        string connectionName,
+        Func<CancellationToken, Task> connectAsync,
+        CancellationToken cancellationToken)
+    {
+        TimeSpan delay = InitialReconnectDelay;
+
+        while (!cancellationToken.IsCancellationRequested)
+        {
+            try
+            {
+                await connectAsync(cancellationToken);
+                delay = InitialReconnectDelay;
+
+                this.logger.LogWarning(
+                    "Ringly: Asterisk closed the {ConnectionName} connection. Trying again in {Delay} s.",
+                    connectionName,
+                    delay.TotalSeconds);
+            }
+            catch (Exception) when (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                // Not business-exception handling: it keeps the reconnect loop alive, and says why
+                // calls and events are not arriving.
+                this.logger.LogWarning(
+                    exception,
+                    "Ringly: no {ConnectionName} connection to Asterisk at {BaseUrl}. Reason: {Reason} | " +
+                        "Trying again in {Delay} s.",
+                    connectionName,
+                    this.asteriskOptions.BaseUrl,
+                    exception.Message,
+                    delay.TotalSeconds);
+            }
+
+            await Task.Delay(delay, cancellationToken)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+            delay = TimeSpan.FromSeconds(
+                Math.Min(delay.TotalSeconds * 2, MaxReconnectDelay.TotalSeconds));
+        }
+    }
+
+    private async Task ConnectAriEventsAsync(CancellationToken cancellationToken)
     {
         using var webSocket = new ClientWebSocket();
-        await webSocket.ConnectAsync(BuildAriEventsUri(asteriskOptions), CancellationToken.None);
+        await webSocket.ConnectAsync(BuildAriEventsUri(this.asteriskOptions), cancellationToken);
+        this.logger.LogInformation("Ringly: connected to Asterisk (ARI).");
 
         var buffer = new byte[8192];
 
@@ -86,40 +136,47 @@ public partial class AsteriskBroker : IAsteriskBroker
 
             do
             {
-                receiveResult = await webSocket.ReceiveAsync(buffer, CancellationToken.None);
+                receiveResult = await webSocket.ReceiveAsync(buffer, cancellationToken);
                 messageStream.Write(buffer, 0, receiveResult.Count);
             }
             while (!receiveResult.EndOfMessage);
 
             messageStream.Seek(0, SeekOrigin.Begin);
-            JsonElement ariEvent = await JsonSerializer.DeserializeAsync<JsonElement>(messageStream);
+
+            JsonElement ariEvent = await JsonSerializer.DeserializeAsync<JsonElement>(
+                messageStream,
+                cancellationToken: cancellationToken);
+
             this.ariEvents.OnNext(ariEvent);
         }
     }
 
-    private async Task ConnectAmiEventsAsync(AsteriskOptions asteriskOptions)
+    private async Task ConnectAmiEventsAsync(CancellationToken cancellationToken)
     {
-        string host = new Uri(asteriskOptions.BaseUrl).Host;
+        string host = new Uri(this.asteriskOptions.BaseUrl).Host;
 
         using var tcpClient = new TcpClient();
-        await tcpClient.ConnectAsync(host, asteriskOptions.AmiPort);
+        await tcpClient.ConnectAsync(host, this.asteriskOptions.AmiPort, cancellationToken);
 
         await using NetworkStream stream = tcpClient.GetStream();
         var writer = new StreamWriter(stream) { NewLine = "\r\n", AutoFlush = true };
         var reader = new StreamReader(stream);
 
         await writer.WriteAsync(
-            $"Action: Login\r\nUsername: {asteriskOptions.AmiUsername}\r\nSecret: {asteriskOptions.AmiSecret}\r\n\r\n");
+            $"Action: Login\r\nUsername: {this.asteriskOptions.AmiUsername}\r\n" +
+            $"Secret: {this.asteriskOptions.AmiSecret}\r\n\r\n");
 
         var currentBlock = new Dictionary<string, string>();
+        bool isLoggedIn = false;
         string? line;
 
-        while ((line = await reader.ReadLineAsync()) is not null)
+        while ((line = await reader.ReadLineAsync(cancellationToken)) is not null)
         {
             if (line.Length == 0)
             {
                 if (currentBlock.Count > 0)
                 {
+                    isLoggedIn = isLoggedIn || this.ReadAmiLoginResponse(currentBlock);
                     this.amiEvents.OnNext(currentBlock);
                     currentBlock = new Dictionary<string, string>();
                 }
@@ -134,6 +191,25 @@ public partial class AsteriskBroker : IAsteriskBroker
                 currentBlock[line[..separatorIndex].Trim()] = line[(separatorIndex + 1)..].Trim();
             }
         }
+    }
+
+    private bool ReadAmiLoginResponse(IReadOnlyDictionary<string, string> response)
+    {
+        if (!response.TryGetValue("Response", out string? outcome))
+        {
+            return false;
+        }
+
+        if (outcome != "Success")
+        {
+            throw new InvalidOperationException(
+                $"Asterisk refused the AMI user \"{this.asteriskOptions.AmiUsername}\". " +
+                    "Check AmiUsername and AmiSecret against manager.conf.");
+        }
+
+        this.logger.LogInformation("Ringly: connected to Asterisk (AMI).");
+
+        return true;
     }
 
     private static Uri BuildAriEventsUri(AsteriskOptions asteriskOptions)

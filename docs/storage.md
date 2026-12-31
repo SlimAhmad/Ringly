@@ -14,25 +14,16 @@ public interface IRecordingStorageProvider
 
 ## Azure Blob Storage — `Ringly.Storage.AzureBlob`
 
-```csharp
+```bash
 dotnet add package Ringly.Storage.AzureBlob
 ```
 
 ```csharp
-services.Configure<AzureBlobOptions>(options =>
+services.AddRinglyAzureBlobStorage(options =>
 {
     options.ConnectionString = "..."; // Azure Storage account connection string
     options.ContainerName = "call-recordings";
 });
-
-services.AddSingleton<IAzureBlobBroker, AzureBlobBroker>();
-services.AddScoped<IRecordingStorageProvider, AzureBlobRecordingStorageProvider>();
-```
-
-```csharp
-public AzureBlobRecordingStorageProvider(
-    IAzureBlobBroker azureBlobBroker,
-    ILoggingBroker loggingBroker)
 ```
 
 ```csharp

@@ -18,11 +18,13 @@ public partial interface ICallProvisioningService
     ValueTask<SipCredentials> AddClientCredentialsAsync(Guid clientId);
 }
 
-// App-owned — no implementation ships from Ringly. See docs/getting-started.md for
-// a minimal in-memory example.
+// Where phone credentials are kept. InMemorySipCredentialsStore ships for trying things out;
+// a real app writes its own, see docs/getting-started.md.
 public interface ISipCredentialsStore
 {
     ValueTask<SipCredentials?> RetrieveByClientIdAsync(Guid clientId);
+    ValueTask AddAsync(SipCredentials credentials);
+    ValueTask RemoveByClientIdAsync(Guid clientId);
 }
 ```
 
@@ -35,12 +37,12 @@ Key models: `CallParticipant { Guid Id; string SipExtension }`,
 
 ## Asterisk — `Ringly.Asterisk`
 
-```csharp
+```bash
 dotnet add package Ringly.Asterisk
 ```
 
 ```csharp
-services.Configure<AsteriskOptions>(options =>
+services.AddRinglyAsterisk(options =>
 {
     options.BaseUrl = "http://localhost:8088";
     options.Username = "ringly";
@@ -48,43 +50,24 @@ services.Configure<AsteriskOptions>(options =>
     options.StasisAppName = "ride_hailing_app";
     options.DialplanContext = "ride_hailing";
     options.UseWebRtcTransport = true;   // set false for plain SIP/UDP clients
-    options.AmiPort = 5038;
-    options.AmiUsername = "ringly";
+    options.AmiUsername = "ringly";      // leave empty to do without call center events
     options.AmiSecret = "ringly-dev-ami";
-});
-
-services.AddSingleton<ILoggingBroker, ConsoleLoggingBroker>(); // Ringly.Asterisk.Brokers.ILoggingBroker
-
-// Owns a persistent ARI WebSocket + AMI TCP connection — register as a singleton.
-services.AddSingleton<IAsteriskBroker, AsteriskBroker>();
-
-services.AddSingleton<ISipCredentialsStore, /* your implementation */>();
-
-services.AddScoped<IAsteriskSipEndpointConfigFoundationService, AsteriskSipEndpointConfigFoundationService>();
-services.AddScoped<ICallProvisioningService, CallProvisioningService>();
-services.AddScoped<ICallProvider, AsteriskCallFoundationService>();
+})
+.UseInMemoryStores();
 ```
 
-`AsteriskCallFoundationService` (implements `ICallProvider`) constructor:
+It also takes a configuration section:
+`services.AddRinglyAsterisk(configuration.GetSection("Asterisk"))`. Missing settings stop the
+app at startup with a message that names them.
 
-```csharp
-public AsteriskCallFoundationService(
-    IAsteriskBroker asteriskBroker,
-    ISipCredentialsStore sipCredentialsStore,
-    IQueueRegistry queueRegistry,     // from Ringly.CallCenter.Abstractions
-    ILoggingBroker loggingBroker)
-```
+This registers `ICallProvider` and `ICallProvisioningService`, and one shared connection to
+Asterisk, which logs when it connects, drops or is refused.
 
 `CallProvisioningService` (implements `ICallProvisioningService`) generates a random
 6-digit extension + password and provisions it against Asterisk's dynamic PJSIP
-config (needs the realtime Postgres backend — see
-[docker/README.md](../docker/README.md)):
-
-```csharp
-public CallProvisioningService(
-    IAsteriskSipEndpointConfigFoundationService sipEndpointConfigFoundationService,
-    ILoggingBroker loggingBroker)
-```
+config. This needs the realtime Postgres backend (see
+[docker/README.md](../docker/README.md)), and `AsteriskOptions.DatabaseConnectionString`
+pointing at it. The default is the local stack's database.
 
 Usage:
 
@@ -100,34 +83,18 @@ Full walkthrough (including `RouteToQueueAsync`): [getting-started.md](getting-s
 
 ## Twilio — `Ringly.Twilio`
 
-```csharp
+```bash
 dotnet add package Ringly.Twilio
 ```
 
 ```csharp
-services.Configure<TwilioOptions>(options =>
+services.AddRinglyTwilio(options =>
 {
     options.AccountSid = "AC...";
     options.AuthToken = "...";
     options.DefaultCallerId = "+15551234567"; // a number your Twilio account owns/verifies
-});
-
-services.AddSingleton<Ringly.Twilio.Brokers.ILoggingBroker, ConsoleLoggingBroker>();
-services.AddSingleton<ITwilioBroker, TwilioBroker>();
-services.AddSingleton<ISipCredentialsStore, /* your implementation */>();
-services.AddScoped<ICallProvider, TwilioCallProvider>();
-```
-
-`TwilioCallProvider` constructor:
-
-```csharp
-public TwilioCallProvider(
-    ITwilioBroker twilioBroker,
-    ISipCredentialsStore sipCredentialsStore,
-    ILoggingBroker loggingBroker,     // Ringly.Twilio.Brokers.ILoggingBroker — a separate
-                                       // type from Ringly.Asterisk.Brokers.ILoggingBroker,
-                                       // register/implement both if you use both backends
-    IOptions<TwilioOptions> twilioOptions)
+})
+.UseInMemoryStores();
 ```
 
 `StartCallSessionAsync` dials both parties into a freshly-named Twilio conference
@@ -139,18 +106,13 @@ queue — Twilio's implementation needs no `IQueueRegistry` at all, unlike Aster
 ### Inbound webhooks
 
 Twilio delivers call status events as inbound HTTP webhooks, not a persistent
-connection. `TwilioWebhookController` receives them:
+connection. `TwilioWebhookController` receives them. `AddRinglyTwilio` has already registered
+what it needs, and it checks signatures with the same Auth Token:
 
 ```csharp
 // Program.cs — Ringly.Twilio needs FrameworkReference Microsoft.AspNetCore.App,
 // already set on the package; your host just needs to discover the controller.
 builder.Services.AddControllers();
-builder.Services.Configure<TwilioWebhookOptions>(options =>
-{
-    options.AuthToken = "..."; // same Auth Token as TwilioOptions
-});
-builder.Services.AddSingleton<ITwilioSignatureValidator, TwilioSignatureValidator>();
-builder.Services.AddSingleton<ITwilioCallEventStream, TwilioCallEventStream>(); // must be singleton
 
 var app = builder.Build();
 app.MapControllers();

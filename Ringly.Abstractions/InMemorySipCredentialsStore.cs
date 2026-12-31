@@ -1,28 +1,28 @@
 using System.Collections.Concurrent;
-using Ringly.Abstractions;
 using Ringly.Abstractions.Models;
 
-namespace Ringly.Samples.Console;
+namespace Ringly.Abstractions;
 
-// Ringly needs somewhere to look up a client's provisioned SIP credentials, but doesn't own
-// storage for them (see docs/call-provider.md). For Twilio, "Extension" holds a phone number
-// rather than a SIP extension — TwilioCallProvider.RouteToQueueAsync dials it as the "To" number.
+// Keeps credentials in memory, so they are gone after a restart. Meant for trying Ringly out and
+// for tests: register your own ISipCredentialsStore, backed by a database, for anything else.
 public class InMemorySipCredentialsStore : ISipCredentialsStore
 {
     private readonly ConcurrentDictionary<Guid, SipCredentials> credentials = new();
 
+    public ValueTask<SipCredentials?> RetrieveByClientIdAsync(Guid clientId) =>
+        ValueTask.FromResult(this.credentials.GetValueOrDefault(clientId));
+
     public ValueTask AddAsync(SipCredentials credentials)
     {
         this.credentials[credentials.ClientId] = credentials;
+
         return ValueTask.CompletedTask;
     }
-
-    public ValueTask<SipCredentials?> RetrieveByClientIdAsync(Guid clientId) =>
-        ValueTask.FromResult(this.credentials.GetValueOrDefault(clientId));
 
     public ValueTask RemoveByClientIdAsync(Guid clientId)
     {
         this.credentials.TryRemove(clientId, out _);
+
         return ValueTask.CompletedTask;
     }
 }

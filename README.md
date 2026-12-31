@@ -69,12 +69,17 @@ Packages follow The Standard's layering:
 
 ## Getting started
 
-See **[docs/getting-started.md](docs/getting-started.md)** for a full worked
-example: registering the Asterisk backend, provisioning a client, creating a call
-center queue, and starting a call.
+```csharp
+builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
+    .UseInMemoryStores()
+    .AddCallCenter();
+```
 
-Each package group also has its own doc with a DI registration snippet and minimal
-usage example — see the table above.
+That is the whole server setup: inject `ICallProvider`, `ICallProvisioningService` and
+`ICallCenterProvider` where you need them. For Twilio, call `AddRinglyTwilio(...)` instead.
+
+**[docs/getting-started.md](docs/getting-started.md)** builds a small app that makes phones,
+rings them and queues callers. Each package group also has its own page, see the table above.
 
 ## Sample apps
 

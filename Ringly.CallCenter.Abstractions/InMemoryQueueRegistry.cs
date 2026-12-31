@@ -1,11 +1,10 @@
 using System.Collections.Concurrent;
-using Ringly.CallCenter.Abstractions;
 using Ringly.CallCenter.Abstractions.Models;
 
-namespace Ringly.Samples.WebApi;
+namespace Ringly.CallCenter.Abstractions;
 
-// Ringly needs somewhere to look up a queue's HoldingBridge by name, but doesn't own storage
-// for it (see docs/call-center.md) — a real app would back this with a database.
+// Keeps queues in memory, so they are gone after a restart. Meant for trying Ringly out and for
+// tests: register your own IQueueRegistry, backed by a database, for anything else.
 public class InMemoryQueueRegistry : IQueueRegistry
 {
     private readonly ConcurrentDictionary<string, HoldingBridge> queues = new();
@@ -16,15 +15,17 @@ public class InMemoryQueueRegistry : IQueueRegistry
     public ValueTask RegisterAsync(HoldingBridge holdingBridge)
     {
         this.queues[holdingBridge.QueueName] = holdingBridge;
+
         return ValueTask.CompletedTask;
     }
 
     public ValueTask<IReadOnlyList<HoldingBridge>> RetrieveAllAsync() =>
-        ValueTask.FromResult<IReadOnlyList<HoldingBridge>>(this.queues.Values.ToList());
+        ValueTask.FromResult<IReadOnlyList<HoldingBridge>>([.. this.queues.Values]);
 
     public ValueTask RemoveAsync(string queueName)
     {
         this.queues.TryRemove(queueName, out _);
+
         return ValueTask.CompletedTask;
     }
 }

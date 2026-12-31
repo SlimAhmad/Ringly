@@ -2,6 +2,8 @@ using System.Net.Http.Headers;
 using System.Net.WebSockets;
 using System.Reactive.Subjects;
 using System.Text;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -9,7 +11,7 @@ using RESTFulSense.Clients;
 
 namespace Ringly.Trunking.Asterisk.Brokers;
 
-public partial class SipTrunkBroker : ISipTrunkBroker
+public partial class SipTrunkBroker : ISipTrunkBroker, IDisposable
 {
     private static readonly TimeSpan InitialReconnectDelay = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan MaxReconnectDelay = TimeSpan.FromSeconds(30);
@@ -18,9 +20,13 @@ public partial class SipTrunkBroker : ISipTrunkBroker
     private readonly IRESTFulApiFactoryClient apiClient;
     private readonly Subject<JObject> ariEvents;
     private readonly SipTrunkOptions trunkOptions;
+    private readonly ILogger<SipTrunkBroker> logger;
+    private readonly CancellationTokenSource disposal;
 
-    public SipTrunkBroker(IOptions<SipTrunkOptions> options)
+    public SipTrunkBroker(IOptions<SipTrunkOptions> options, ILogger<SipTrunkBroker>? logger = null)
     {
+        this.logger = logger ?? NullLogger<SipTrunkBroker>.Instance;
+        this.disposal = new CancellationTokenSource();
         SipTrunkOptions trunkOptions = options.Value;
         this.trunkOptions = trunkOptions;
 
@@ -40,34 +46,63 @@ public partial class SipTrunkBroker : ISipTrunkBroker
         this.apiClient = new RESTFulApiFactoryClient(this.httpClient);
         this.ariEvents = new Subject<JObject>();
 
-        _ = this.RunWithReconnectAsync(() => this.ConnectAriEventsAsync(trunkOptions));
+        _ = this.RunWithReconnectAsync(this.disposal.Token);
     }
 
-    private async Task RunWithReconnectAsync(Func<Task> connectAsync)
+    public void Dispose()
+    {
+        if (this.disposal.IsCancellationRequested)
+        {
+            return;
+        }
+
+        this.disposal.Cancel();
+        this.httpClient.Dispose();
+    }
+
+    private async Task RunWithReconnectAsync(CancellationToken cancellationToken)
     {
         TimeSpan delay = InitialReconnectDelay;
 
-        while (true)
+        while (!cancellationToken.IsCancellationRequested)
         {
             try
             {
-                await connectAsync();
+                await this.ConnectAriEventsAsync(cancellationToken);
                 delay = InitialReconnectDelay;
+
+                this.logger.LogWarning(
+                    "Ringly: Asterisk closed the trunking connection. Trying again in {Delay} s.",
+                    delay.TotalSeconds);
             }
-            catch
+            catch (Exception) when (cancellationToken.IsCancellationRequested)
             {
-                // Connection dropped or failed to establish — retry with backoff below.
+                return;
+            }
+            catch (Exception exception)
+            {
+                this.logger.LogWarning(
+                    exception,
+                    "Ringly: no trunking connection to Asterisk at {BaseUrl}. Reason: {Reason} | " +
+                        "Trying again in {Delay} s.",
+                    this.trunkOptions.BaseUrl,
+                    exception.Message,
+                    delay.TotalSeconds);
             }
 
-            await Task.Delay(delay);
-            delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, MaxReconnectDelay.TotalSeconds));
+            await Task.Delay(delay, cancellationToken)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+
+            delay = TimeSpan.FromSeconds(
+                Math.Min(delay.TotalSeconds * 2, MaxReconnectDelay.TotalSeconds));
         }
     }
 
-    private async Task ConnectAriEventsAsync(SipTrunkOptions trunkOptions)
+    private async Task ConnectAriEventsAsync(CancellationToken cancellationToken)
     {
         using var webSocket = new ClientWebSocket();
-        await webSocket.ConnectAsync(BuildAriEventsUri(trunkOptions), CancellationToken.None);
+        await webSocket.ConnectAsync(BuildAriEventsUri(this.trunkOptions), cancellationToken);
+        this.logger.LogInformation("Ringly: connected to Asterisk (trunking).");
 
         var buffer = new byte[8192];
 
@@ -78,14 +113,14 @@ public partial class SipTrunkBroker : ISipTrunkBroker
 
             do
             {
-                receiveResult = await webSocket.ReceiveAsync(buffer, CancellationToken.None);
+                receiveResult = await webSocket.ReceiveAsync(buffer, cancellationToken);
                 messageStream.Write(buffer, 0, receiveResult.Count);
             }
             while (!receiveResult.EndOfMessage);
 
             messageStream.Seek(0, SeekOrigin.Begin);
             using var reader = new StreamReader(messageStream);
-            string json = await reader.ReadToEndAsync();
+            string json = await reader.ReadToEndAsync(cancellationToken);
             this.ariEvents.OnNext(JObject.Parse(json));
         }
     }

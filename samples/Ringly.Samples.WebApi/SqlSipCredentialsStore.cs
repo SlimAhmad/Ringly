@@ -6,9 +6,7 @@ using Ringly.Samples.WebApi.Services.Foundations.TelephonyIdentities;
 namespace Ringly.Samples.WebApi;
 
 // The real, SQL-Server-backed ISipCredentialsStore implementation (see Part 4's storage layer),
-// replacing InMemorySipCredentialsStore as this sample's DI registration — InMemorySipCredentialsStore
-// stays in the codebase as a zero-setup fallback for future samples that don't need full SQL Server
-// (e.g. a Blazor sample built for a quick local demo).
+// used instead of the library's InMemorySipCredentialsStore so credentials survive a restart.
 //
 // Maps SipCredentials (the library's thin ClientId/Extension/Password contract) onto
 // TelephonyIdentity (this sample's richer storage row): ClientId<->UserId,
