@@ -23,7 +23,7 @@ Component (`Components/Cores/`), composed on the one page (`Home.razor`).
   NAudio (`CustomWindowsAudioEndPoint`, linked from `Ringly.Samples.Maui`) and
   real webcam capture via `SIPSorceryMedia.Windows.WindowsVideoEndPoint`
   (WinRT `MediaCapture`, no MAUI/CameraView involved) — both Windows-only, so
-  the project targets `net10.0-windows10.0.19041.0`.
+  the project targets `net11.0-windows10.0.19041.0`.
 - The local Docker Asterisk/coturn stack:
 
   ```bash

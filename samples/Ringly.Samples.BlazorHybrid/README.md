@@ -60,8 +60,8 @@ npm run watch:css   # watches for changes while developing
 ## Build
 
 ```bash
-dotnet build -f net10.0-windows10.0.19041.0
-dotnet build -f net10.0-android -r android-arm64
+dotnet build -f net11.0-windows10.0.19041.0
+dotnet build -f net11.0-android -r android-arm64
 ```
 
 Android needs the Android SDK (comes with the `android` MAUI workload) and, to

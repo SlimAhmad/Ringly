@@ -51,8 +51,8 @@ and just works.
 ## Build
 
 ```bash
-dotnet build -f net10.0-windows10.0.19041.0
-dotnet build -f net10.0-android -r android-arm64
+dotnet build -f net11.0-windows10.0.19041.0
+dotnet build -f net11.0-android -r android-arm64
 ```
 
 Android needs the Android SDK (comes with the `android` MAUI workload) and, to
@@ -61,17 +61,17 @@ packages, it doesn't deploy. Use Visual Studio or `dotnet build -t:Run` with a
 target device selected to deploy and launch.
 
 **Known issue building/running the Windows target from the CLI**: `dotnet build`
-(and `dotnet build -t:Run`) for `net10.0-windows10.0.19041.0` currently fails to
+(and `dotnet build -t:Run`) for `net11.0-windows10.0.19041.0` currently fails to
 restore with:
 
 ```
 NU1102: Unable to find package Microsoft.NETCore.App.Runtime.Mono.win-x64 with version (= 10.0.11)
 ```
 
-This is a confirmed upstream `dotnet/maui` bug, not a problem with this project —
+This was seen on .NET 10 and has not been re-checked on .NET 11. It is a confirmed upstream `dotnet/maui` bug, not a problem with this project —
 see [dotnet/maui#32968](https://github.com/dotnet/maui/issues/32968) and
 [dotnet/maui#27471](https://github.com/dotnet/maui/issues/27471): the CLI restore
-path for MAUI-on-Windows in .NET 10 requests a Mono runtime pack for `win-x64`
+path for MAUI-on-Windows requests a Mono runtime pack for `win-x64`
 that Microsoft hasn't published. `dotnet workload update`/`dotnet workload restore`
 do not fix it — confirmed by testing on this repo (the package version in the
 error just moves, e.g. `10.0.10` → `10.0.11`, still unpublished either way). The

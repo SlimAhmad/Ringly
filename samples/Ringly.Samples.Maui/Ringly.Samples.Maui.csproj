@@ -2,8 +2,8 @@
 
 	<PropertyGroup>
 		<!-- Android + Windows only for this sample — no iOS/MacCatalyst. -->
-		<TargetFrameworks>net10.0-android</TargetFrameworks>
-		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<TargetFrameworks>net11.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
 
 		<OutputType>Exe</OutputType>
 		<RootNamespace>Ringly.Samples.Maui</RootNamespace>
@@ -33,10 +33,10 @@
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
 
-		<!-- 23.0 (not the MAUI-template default of 21.0): CustomWindowsAudioEndPoint's Android
+		<!-- 24.0, the lowest version .NET 11 supports: CustomWindowsAudioEndPoint's Android
 	     counterpart, AndroidAudioEndPoint, needs AudioTrack.Builder/AudioAttributes for correct
 	     VoIP audio routing (see its own file for why), which requires API 23+. -->
-	<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+	<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 	</PropertyGroup>
@@ -63,8 +63,8 @@
 		<!-- Pinned above the SDK-implicit $(MauiVersion) (10.0.20) — Shiny.Maui.Controls.Camera 1.0.2
 		     requires Microsoft.Maui.Controls >= 10.0.90, confirmed via a real NU1605 downgrade-conflict
 		     restore failure. -->
-		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.90" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
 		<!-- Cross-platform (Android + Windows) audio playback for the dial/ring tones — avoids
 		     needing separate platform-specific players for a simple looped in-memory WAV clip. -->
 		<PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
@@ -77,14 +77,14 @@
 		     vendor/version family as the SIPSorcery/SIPSorceryMedia.Abstractions packages already used
 		     by Ringly.Client.SipSorcery, and genuinely cross-platform (Windows + Android from one
 		     package), unlike SIPSorceryMedia.Encoders' VP8 (Windows-only native libvpx binaries). -->
-		<PackageReference Include="SIPSorcery.VP8" Version="10.0.15" />
+		<PackageReference Include="SIPSorcery.VP8" Version="11.0.1" />
 	</ItemGroup>
 
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
 		<!-- Real microphone/speaker access for the Windows target, via CustomWindowsAudioEndPoint
 		     (see Platforms/Windows/CustomWindowsAudioEndPoint.cs for why this hand-rolls NAudio
 		     directly instead of using SIPSorceryMedia.Windows's WindowsAudioEndPoint). -->
-		<PackageReference Include="NAudio" Version="2.3.0" />
+		<PackageReference Include="NAudio" Version="3.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

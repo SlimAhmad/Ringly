@@ -2,8 +2,8 @@
 
     <PropertyGroup>
         <!-- Android + Windows only for this sample — matches Ringly.Samples.Maui, no iOS/MacCatalyst. -->
-        <TargetFrameworks>net10.0-android</TargetFrameworks>
-        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+        <TargetFrameworks>net11.0-android</TargetFrameworks>
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
 
         <OutputType>Exe</OutputType>
         <RootNamespace>Ringly.Samples.BlazorHybrid</RootNamespace>
@@ -34,10 +34,10 @@
         <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
         <WindowsPackageType>None</WindowsPackageType>
 
-        <!-- 23.0 (not the MAUI-template default of 24.0): matches Ringly.Samples.Maui's
+        <!-- 24.0, the lowest version .NET 11 supports: matches Ringly.Samples.Maui's
              AndroidAudioEndPoint/AndroidVideoEndPoint requirement (AudioTrack.Builder/AudioAttributes
              for correct VoIP audio routing needs API 23+). -->
-        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
         <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
     </PropertyGroup>
@@ -63,9 +63,9 @@
     <ItemGroup>
         <!-- Pinned to match Ringly.Samples.Maui's csproj (see its own comment: required by
              Shiny.Maui.Controls.Camera, which this sample will also pull in once video is ported). -->
-        <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.90" />
+        <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
-        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
         <!-- Cross-platform (Android + Windows) audio playback for the dial/ring tones — same
              package/purpose as Ringly.Samples.Maui's csproj. -->
         <PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
@@ -75,7 +75,7 @@
              referenced on both platforms to register its handlers. -->
         <PackageReference Include="Shiny.Maui.Controls.Camera" Version="1.0.2" />
         <!-- Pure managed C# VP8 codec for video calling — same package Ringly.Samples.Maui uses. -->
-        <PackageReference Include="SIPSorcery.VP8" Version="10.0.15" />
+        <PackageReference Include="SIPSorcery.VP8" Version="11.0.1" />
         <!-- HTTP client wrapper for SupportApiBroker (calling Ringly.Samples.WebApi) — house
              convention across this repo's brokers, not a hand-rolled HttpClient. -->
         <PackageReference Include="RESTFulSense" Version="3.2.0" />
@@ -84,7 +84,7 @@
     <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
         <!-- Real microphone/speaker access for the Windows target — see NAudio's own comment on
              Ringly.Samples.Maui's csproj for why this hand-rolls WASAPI capture directly. -->
-        <PackageReference Include="NAudio" Version="2.3.0" />
+        <PackageReference Include="NAudio" Version="3.0.0" />
     </ItemGroup>
 
     <ItemGroup>
