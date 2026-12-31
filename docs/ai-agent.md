@@ -1,6 +1,6 @@
 # AI Voice Agents
 
-`Ringly.AiAgent.Abstractions` defines the AI voice agent session contract:
+`Ringly.Abstractions` defines the AI voice agent session contract:
 
 ```csharp
 public interface IAiVoiceAgentProvider
@@ -19,7 +19,7 @@ Models: `AiAgentConfig { string SystemPrompt, TtsVoice; List<string> EscalationT
 `AiAgentSession { Guid AiSessionId; string ChannelId; DateTimeOffset StartedDate }`,
 `TranscriptEvent { Guid AiSessionId; string Speaker; string Text; DateTimeOffset OccurredDate }`.
 
-Only a Twilio implementation exists today (`Ringly.AiAgent.Twilio`, via Twilio
+Only a Twilio implementation exists today (in `Ringly.Twilio`, via Twilio
 ConversationRelay). There's no Asterisk implementation — a self-built
 STT→LLM→TTS pipeline over Asterisk's `externalMedia` is a deliberately deferred
 stretch item (materially larger effort than everything else in this library
@@ -34,14 +34,14 @@ behind it, just not through `IAiVoiceAgentProvider` — see
 bridge-add-agent flow (`QueueTransferRegistrarService` +
 `ICallProvider.ConnectAgentToBridgeAsync`).
 
-## Twilio ConversationRelay — `Ringly.AiAgent.Twilio`
+## Twilio ConversationRelay — `Ringly.Twilio`
 
 Twilio owns STT/TTS/interruption handling; this package owns the WebSocket
 transport, TwiML redirect, and session bookkeeping. **You supply the actual LLM
 call** — that's the one seam this package doesn't fill in for you.
 
 ```bash
-dotnet add package Ringly.AiAgent.Twilio
+dotnet add package Ringly.Twilio
 ```
 
 ### 1. Implement the LLM seam

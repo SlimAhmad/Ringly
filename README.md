@@ -15,17 +15,17 @@ layered architecture and TDD discipline.
 
 ## Why "pluggable"
 
-Every capability is defined as an interface in an `*.Abstractions` package, with one
-or more backend packages implementing it:
+Every capability is defined as an interface in `Ringly.Abstractions`, with one or more
+backend packages implementing it:
 
 | Interface | Asterisk | Twilio |
 |---|---|---|
 | `ICallProvider` (start a call, route to a queue) | `Ringly.Asterisk` | `Ringly.Twilio` |
-| `ICallCenterProvider` (queues, transfers) | `Ringly.CallCenter.Asterisk` | `Ringly.CallCenter.Twilio` |
-| `ISipTrunkProvider` (PSTN trunking, spend limits) | `Ringly.Trunking.Asterisk` | — |
-| `IAiVoiceAgentProvider` (AI voice agents) | — | `Ringly.AiAgent.Twilio` |
+| `ICallCenterProvider` (queues, transfers) | `Ringly.Asterisk` | `Ringly.Twilio` |
+| `ISipTrunkProvider` (PSTN trunking, spend limits) | `Ringly.Asterisk` | — |
+| `IAiVoiceAgentProvider` (AI voice agents) | — | `Ringly.Twilio` |
 
-Your app depends on the `*.Abstractions` interface and picks a backend package at
+Your app depends on the interface and picks a backend package at
 startup, via ordinary DI registration. Nothing else in your app needs to know or
 care which backend is behind it.
 
@@ -38,33 +38,25 @@ Packages follow The Standard's layering:
   Not unit-tested; verified against the real thing.
 - **Foundation services** (`AsteriskCallFoundationService`, `TwilioCallProvider`, ...)
   — one broker each, validation + exception mapping, fully unit-tested. These are
-  what implement the public `*.Abstractions` interfaces.
+  what implement the public interfaces in `Ringly.Abstractions`.
 - **Processing / Orchestration services** — compose multiple foundation services for
   higher-level flows (e.g. `MaskedCallOrchestrationService`, `RecordingOrchestrationService`).
 
 ## Packages
 
-| Package | Purpose | Docs |
+Nine packages. An app installs one or two of them, and NuGet brings the rest.
+
+| Package | What it gives you | Docs |
 |---|---|---|
-| `Ringly.Abstractions` | Core contracts: `ICallProvider`, `ICallProvisioningService`, `ISipCredentialsStore` | [docs/call-provider.md](docs/call-provider.md) |
-| `Ringly.Asterisk` | Asterisk/ARI+AMI implementation of the core contracts | [docs/call-provider.md](docs/call-provider.md) |
-| `Ringly.Twilio` | Twilio implementation of the core contracts + inbound webhook receiver | [docs/call-provider.md](docs/call-provider.md) |
-| `Ringly.CallCenter.Abstractions` | `ICallCenterProvider`, `IQueueRegistry` — queues and transfers | [docs/call-center.md](docs/call-center.md) |
-| `Ringly.CallCenter.Asterisk` | Asterisk implementation (holding bridges) | [docs/call-center.md](docs/call-center.md) |
-| `Ringly.CallCenter.Twilio` | Twilio implementation (TaskRouter TaskQueues) | [docs/call-center.md](docs/call-center.md) |
-| `Ringly.Trunking.Abstractions` | `ISipTrunkProvider` — PSTN trunking, spend/concurrency limits | [docs/trunking.md](docs/trunking.md) |
-| `Ringly.Trunking.Asterisk` | Asterisk implementation, masked-call orchestration, spend alerting | [docs/trunking.md](docs/trunking.md) |
-| `Ringly.Client.Maui` | A phone for MAUI apps | [docs/client.md](docs/client.md) |
-| `Ringly.Client.Avalonia` | A phone for Avalonia apps | [docs/client.md](docs/client.md) |
-| `Ringly.Client.Blazor` | A phone in the browser, for Blazor WebAssembly and Blazor Server | [docs/client.md](docs/client.md) |
-| `Ringly.Client.Audio` | The microphone, speaker, echo cancelling and ringtones behind the first two, usable in any .NET app | [docs/client.md](docs/client.md) |
-| `Ringly.Client` | `IRinglyPhone`, which all of them share | [docs/client.md](docs/client.md) |
-| `Ringly.Client.Abstractions` | `ICallClient`, for building your own phone | [docs/client.md](docs/client.md) |
-| `Ringly.Client.SipSorcery` | `ICallClient` on SIPSorcery | [docs/client.md](docs/client.md) |
-| `Ringly.Storage.Abstractions` | `IRecordingStorageProvider` — call recording storage | [docs/storage.md](docs/storage.md) |
-| `Ringly.Storage.AzureBlob` | Azure Blob Storage implementation | [docs/storage.md](docs/storage.md) |
-| `Ringly.AiAgent.Abstractions` | `IAiVoiceAgentProvider` — AI voice agent sessions | [docs/ai-agent.md](docs/ai-agent.md) |
-| `Ringly.AiAgent.Twilio` | Twilio ConversationRelay implementation | [docs/ai-agent.md](docs/ai-agent.md) |
+| `Ringly.Asterisk` | Calls, extensions, queues, transfers and phone numbers on Asterisk | [calls](docs/call-provider.md), [queues](docs/call-center.md), [phone numbers](docs/trunking.md) |
+| `Ringly.Twilio` | Calls, queues, transfers, AI voice agents and webhooks on Twilio | [calls](docs/call-provider.md), [queues](docs/call-center.md), [AI agents](docs/ai-agent.md) |
+| `Ringly.Storage.AzureBlob` | Call recordings kept in Azure Blob Storage | [recordings](docs/storage.md) |
+| `Ringly.Client.Maui` | A phone for MAUI apps | [phones](docs/client.md) |
+| `Ringly.Client.Avalonia` | A phone for Avalonia apps | [phones](docs/client.md) |
+| `Ringly.Client.Blazor` | A phone in the browser, for Blazor WebAssembly and Blazor Server | [phones](docs/client.md) |
+| `Ringly.Client.Audio` | A phone for any other .NET app: SIP calls, microphone, speaker, echo cancelling and ringtones. The MAUI and Avalonia phones are built on it | [phones](docs/client.md) |
+| `Ringly.Client` | `IRinglyPhone`, which every phone shares, and `ICallClient` for building your own | [phones](docs/client.md) |
+| `Ringly.Abstractions` | The contracts every backend shares, to build a backend of your own | [calls](docs/call-provider.md) |
 
 ## Prerequisites
 
@@ -94,7 +86,7 @@ builder.Services.AddRinglyPhone(options => options.Server = "wss://calls.example
 Avalonia and Blazor work the same way, see [docs/client.md](docs/client.md).
 
 **[docs/getting-started.md](docs/getting-started.md)** builds a small app that makes phones,
-rings them and queues callers. Each package group also has its own page, see the table above.
+rings them and queues callers. Each part also has its own page, see the table above.
 
 ## Sample apps
 

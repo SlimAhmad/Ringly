@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <Description>The contract for storing call recordings.</Description>
-  </PropertyGroup>
-
-</Project>

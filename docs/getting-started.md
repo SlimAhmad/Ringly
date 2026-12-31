@@ -26,12 +26,11 @@ its address and users in step 3.
 ```bash
 dotnet new web -n MyCalls
 cd MyCalls
-dotnet add package Ringly.CallCenter.Asterisk
+dotnet add package Ringly.Asterisk
 ```
 
-`Ringly.CallCenter.Asterisk` brings `Ringly.Asterisk` and the contracts with it. Until the
-packages are on NuGet, reference the project instead:
-`dotnet add reference ../Ringly/Ringly.CallCenter.Asterisk`.
+Until the packages are on NuGet, reference the project instead:
+`dotnet add reference ../Ringly/Ringly.Asterisk`.
 
 ## 3. Register Ringly
 
@@ -150,7 +149,7 @@ The Web API sample has both, saving to SQL Server:
 Anything you register yourself before calling `AddRinglyAsterisk`, such as your own
 `ILoggingBroker`, is kept.
 
-To use Twilio instead, swap the packages and call `AddRinglyTwilio(...)`. The interfaces your
+To use Twilio instead, swap the package and call `AddRinglyTwilio(...)`. The interfaces your
 app uses stay the same. See [call-provider.md](call-provider.md).
 
 ## Next steps

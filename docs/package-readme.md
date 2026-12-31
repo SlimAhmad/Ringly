@@ -23,7 +23,7 @@ Microphone, speaker, echo cancelling and ringtones are included.
 ## The server side
 
 ```csharp
-// Package Ringly.CallCenter.Asterisk
+// Package Ringly.Asterisk
 builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
     .UseInMemoryStores()
     .AddCallCenter();

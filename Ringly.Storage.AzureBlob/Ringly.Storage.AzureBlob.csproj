@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Ringly.Storage.Abstractions\Ringly.Storage.Abstractions.csproj" />
+    <ProjectReference Include="..\Ringly.Abstractions\Ringly.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>
