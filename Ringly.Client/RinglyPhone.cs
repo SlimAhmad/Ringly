@@ -137,7 +137,7 @@ public partial class RinglyPhone : IRinglyPhone, IDisposable
 
         if (!await this.PrepareSoundAsync())
         {
-            this.EndCall("Calls need the microphone. Allow it in the device's settings.");
+            this.EndCall("Calls need the microphone. Allow it in the settings of this device or browser.");
 
             return false;
         }
@@ -189,7 +189,7 @@ public partial class RinglyPhone : IRinglyPhone, IDisposable
             await this.HangUpAsync();
 
             this.Update(() =>
-                this.ErrorMessage = "Calls need the microphone. Allow it in the device's settings.");
+                this.ErrorMessage = "Calls need the microphone. Allow it in the settings of this device or browser.");
 
             return false;
         }

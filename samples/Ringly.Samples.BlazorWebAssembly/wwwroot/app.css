@@ -1,0 +1,74 @@
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #1c1f2b;
+    background: #f4f5f9;
+}
+
+main, form {
+    display: grid;
+    gap: 12px;
+}
+
+main {
+    max-width: 320px;
+    margin: 10vh auto;
+    padding: 0 24px;
+}
+
+h1, p {
+    margin: 0;
+    text-align: center;
+}
+
+input, button {
+    font: inherit;
+    padding: 12px;
+    border: 1px solid #c4c8d8;
+    border-radius: 8px;
+    background: white;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.main {
+    background: #4a3fc4;
+    border-color: #4a3fc4;
+    color: white;
+}
+
+.end {
+    background: #c62828;
+    border-color: #c62828;
+    color: white;
+}
+
+.error {
+    color: #b71c1c;
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.video {
+    position: relative;
+}
+
+.video video {
+    width: 100%;
+    border-radius: 8px;
+    background: black;
+}
+
+.video video + video {
+    position: absolute;
+    right: 8px;
+    bottom: 12px;
+    width: 30%;
+}
