@@ -15,6 +15,9 @@
   <Project Path="Ringly.Client.Abstractions/Ringly.Client.Abstractions.csproj" />
   <Project Path="Ringly.Client.Audio/Ringly.Client.Audio.csproj" />
   <Project Path="Ringly.Client.Avalonia/Ringly.Client.Avalonia.csproj" />
+  <Project Path="Ringly.Client.Blazor.Tests.Acceptance/Ringly.Client.Blazor.Tests.Acceptance.csproj" />
+  <Project Path="Ringly.Client.Blazor.Tests.Unit/Ringly.Client.Blazor.Tests.Unit.csproj" />
+  <Project Path="Ringly.Client.Blazor/Ringly.Client.Blazor.csproj" />
   <Project Path="Ringly.Client.Maui/Ringly.Client.Maui.csproj" />
   <Project Path="Ringly.Client.SipSorcery/Ringly.Client.SipSorcery.csproj" />
   <Project Path="Ringly.Client.Tests.Acceptance/Ringly.Client.Tests.Acceptance.csproj" />

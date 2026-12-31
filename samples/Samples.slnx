@@ -12,10 +12,12 @@
     <Project Path="../Ringly.Client/Ringly.Client.csproj" />
     <Project Path="../Ringly.Client.Audio/Ringly.Client.Audio.csproj" />
     <Project Path="../Ringly.Client.Avalonia/Ringly.Client.Avalonia.csproj" />
+    <Project Path="../Ringly.Client.Blazor/Ringly.Client.Blazor.csproj" />
     <Project Path="../Ringly.Client.Maui/Ringly.Client.Maui.csproj" />
   </Folder>
   <Project Path="Ringly.Samples.BlazorHybrid/Ringly.Samples.BlazorHybrid.csproj" />
   <Project Path="Ringly.Samples.BlazorServer/Ringly.Samples.BlazorServer.csproj" />
+  <Project Path="Ringly.Samples.BlazorWebAssembly/Ringly.Samples.BlazorWebAssembly.csproj" />
   <Project Path="Ringly.Samples.Console/Ringly.Samples.Console.csproj" />
   <Project Path="Ringly.Samples.Maui/Ringly.Samples.Maui.csproj" />
   <Project Path="Ringly.Samples.WebApi/Ringly.Samples.WebApi.csproj" />

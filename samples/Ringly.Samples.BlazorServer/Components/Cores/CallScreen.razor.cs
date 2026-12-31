@@ -1,42 +1,44 @@
 using Microsoft.AspNetCore.Components;
-using Ringly.Samples.BlazorServer.ViewServices.Calls;
+using Ringly.Client;
 
 namespace Ringly.Samples.BlazorServer.Components.Cores;
 
-public partial class CallScreen : ComponentBase, IDisposable
+// Ringly's phone holds the state of a call and its errors, and RinglyPhoneView redraws the screen
+// when they change. All that is left is what people type.
+public partial class CallScreen : ComponentBase
 {
-    // The single dependency this Core Component integrates with — see CallScreen.razor's own
-    // comment. All action handlers below only delegate to it and never touch ICallClient or
-    // IAudioTonePlayerBroker directly.
+    private string extension = string.Empty;
+    private string password = string.Empty;
+    private string targetExtension = string.Empty;
+
     [Inject]
-    private ICallViewService ViewService { get; set; } = default!;
+    private IRinglyPhone Phone { get; set; } = default!;
 
-    protected override async Task OnInitializedAsync()
-    {
-        this.ViewService.StateChanged += this.OnViewServiceStateChanged;
-        await this.ViewService.InitializeAsync();
-    }
+    // A call that can't be made isn't an exception: the phone says why in ErrorMessage.
+    private Task OnSignInClickedAsync() =>
+        this.Phone.SignInAsync(this.extension, this.password).AsTask();
 
-    private void OnViewServiceStateChanged() => this.InvokeAsync(this.StateHasChanged);
+    private Task OnAudioCallClickedAsync() =>
+        this.Phone.CallAsync(this.targetExtension).AsTask();
 
-    private Task OnRegisterClickedAsync() => this.ViewService.RegisterAsync().AsTask();
+    private Task OnVideoCallClickedAsync() =>
+        this.Phone.CallAsync(this.targetExtension, includeVideo: true).AsTask();
 
-    private Task OnAudioCallClickedAsync() => this.ViewService.PlaceAudioCallAsync().AsTask();
+    private Task OnAnswerClickedAsync() =>
+        this.Phone.AnswerAsync().AsTask();
 
-    private Task OnVideoCallClickedAsync() => this.ViewService.PlaceVideoCallAsync().AsTask();
+    private Task OnHangupClickedAsync() =>
+        this.Phone.HangUpAsync().AsTask();
 
-    private Task OnHangupClickedAsync() => this.ViewService.HangupAsync().AsTask();
+    private Task OnMuteClickedAsync() =>
+        this.Phone.SetMutedAsync(!this.Phone.IsMuted).AsTask();
 
-    private Task OnAnswerClickedAsync() => this.ViewService.AnswerAsync().AsTask();
+    private Task OnVideoToggleClickedAsync() =>
+        this.Phone.SetVideoMutedAsync(!this.Phone.IsVideoMuted).AsTask();
 
-    private Task OnDeclineClickedAsync() => this.ViewService.DeclineAsync().AsTask();
+    private static string ElapsedText(IRinglyPhone phone) =>
+        (DateTimeOffset.UtcNow - phone.AnsweredDate)?.ToString(@"mm\:ss") ?? string.Empty;
 
-    private Task OnMuteClickedAsync() => this.ViewService.ToggleMuteAsync().AsTask();
-
-    private Task OnVideoToggleClickedAsync() => this.ViewService.ToggleVideoMuteAsync().AsTask();
-
-    private static string AvatarInitials(string extensionValue) =>
-        string.IsNullOrEmpty(extensionValue) ? "?" : extensionValue[..Math.Min(2, extensionValue.Length)];
-
-    public void Dispose() => this.ViewService.StateChanged -= this.OnViewServiceStateChanged;
+    private static string AvatarInitials(string? extension) =>
+        string.IsNullOrEmpty(extension) ? "?" : extension[..Math.Min(2, extension.Length)];
 }
