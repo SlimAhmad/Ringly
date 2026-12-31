@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>ITarhoPhone, the phone that Tarho.Client.Maui, .Avalonia and .Blazor share.</Description>
+  </PropertyGroup>
+
+</Project>

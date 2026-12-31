@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>A complete phone for MAUI apps in one line: SIP calls with microphone, speaker, echo cancelling and ringtones.</Description>
+    <TargetFramework />
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Core" Version="11.0.20" />
+    <PackageReference Include="Microsoft.Maui.Essentials" Version="11.0.20" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <Compile Include="..\Tarho.Client.Shared\*.cs" LinkBase="Platforms\Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tarho.Client.Audio\Tarho.Client.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,6 +1,6 @@
 # Local Asterisk Deployment
 
-Runs Asterisk 23.4.1 locally via Docker for development/testing against `Ringly.Asterisk`. Satisfies §5.3's `>= 20.20/22.10/23.4` StasisBroadcast version requirement.
+Runs Asterisk 23.4.1 locally via Docker for development/testing against `Tarho.Asterisk`. Satisfies §5.3's `>= 20.20/22.10/23.4` StasisBroadcast version requirement.
 
 ## Run it
 
@@ -23,8 +23,8 @@ see [update-network-ip.ps1](update-network-ip.ps1) and run it from the repo root
   those are seeded into the realtime backend instead, see below.
 - `extensions.conf` — `ride_hailing`/`call_center` Stasis handoff contexts
 - `http.conf` — built-in HTTP server (8088 plain / 8089 TLS), which ARI and WSS both ride on
-- `ari.conf` — ARI user `ringly` / `ringly-dev-ari`, `channelvars` for StasisBroadcast routing
-- `manager.conf` — AMI user `ringly` / `ringly-dev-ami`, scoped to `call,cdr,agent` (not `system`)
+- `ari.conf` — ARI user `tarho` / `tarho-dev-ari`, `channelvars` for StasisBroadcast routing
+- `manager.conf` — AMI user `tarho` / `tarho-dev-ami`, scoped to `call,cdr,agent` (not `system`)
 - Self-signed dev TLS cert generated at image build time
 
 **All dev-only credentials** — replace before any non-local deployment.
@@ -39,11 +39,11 @@ database, not just a fresh one). Five extensions, seeded with these passwords:
 
 | Extension | Password | Context |
 |---|---|---|
-| `1000` | `ringly-dev-1000` | `ride_hailing` |
-| `1001` | `ringly-dev-1001` | `ride_hailing` |
-| `1002` | `ringly-dev-1002` | `dograh_ai` (see the Dograh section below) |
-| `1003` | `ringly-dev-1003` | `ride_hailing` (spare) |
-| `1004` | `ringly-dev-1004` | `ride_hailing` (spare) |
+| `1000` | `tarho-dev-1000` | `ride_hailing` |
+| `1001` | `tarho-dev-1001` | `ride_hailing` |
+| `1002` | `tarho-dev-1002` | `dograh_ai` (see the Dograh section below) |
+| `1003` | `tarho-dev-1003` | `ride_hailing` (spare) |
+| `1004` | `tarho-dev-1004` | `ride_hailing` (spare) |
 
 ## Numbers to call
 
@@ -51,12 +51,12 @@ database, not just a fresh one). Five extensions, seeded with these passwords:
 |---|---|
 | `600` | An echo: you hear yourself. The quickest way to check a phone's sound |
 | `*1001` | The phone signed in as `1001`, directly. Works for any extension |
-| `1001` | `Ringly.Samples.WebApi`, which has to be running, and puts the call through |
+| `1001` | `Tarho.Samples.WebApi`, which has to be running, and puts the call through |
 | `1002` | The Dograh AI agent, once set up, see below |
 
 New extensions made through `ICallProvisioningService` work against this stack too. An
 upstream Asterisk bug ([asterisk/asterisk#1655](https://github.com/asterisk/asterisk/issues/1655))
-stops it from saving the PJSIP `endpoint` object itself, so Ringly writes that one straight to
+stops it from saving the PJSIP `endpoint` object itself, so Tarho writes that one straight to
 this stack's Postgres (`AsteriskOptions.DatabaseConnectionString`).
 
 ## Verified locally
@@ -74,13 +74,13 @@ docker compose exec asterisk asterisk -rx "manager show users"
 STUN/TURN server (`coturn/coturn:4.17.2-r0-alpine`), covers the client→Asterisk NAT-traversal hop (star topology per §1 — clients don't need to reach each other, only Asterisk).
 
 - `3478` (STUN/TURN, TCP+UDP), `5349` (STUN/TURN over TLS, TCP+UDP), `49160-49200/udp` (relay range)
-- Long-term credential mechanism (`lt-cred-mech`), dev-only user `ringly` / `ringly-dev-turn`, realm `ringly.local`
+- Long-term credential mechanism (`lt-cred-mech`), dev-only user `tarho` / `tarho-dev-turn`, realm `tarho.local`
 - Self-signed dev TLS cert generated at image build time (same pattern as Asterisk's)
 
 Verified locally: `turnutils_stunclient` returns a reflexive address; `turnutils_uclient` with the dev credentials authenticates and allocates (a same-container loopback peer channel-bind then fails with 403 — coturn's normal `no-loopback-peers` default, not an auth failure); wrong credentials are rejected outright.
 
 **In your app**: set `IceServerUrls`, `IceServerUsername` and `IceServerCredential` in
-`AddRinglyPhone`, see [docs/client.md](../docs/client.md).
+`AddTarhoPhone`, see [docs/client.md](../docs/client.md).
 
 ## Tunneling for a real remote device (opt-in)
 
@@ -130,15 +130,15 @@ docker compose --profile dograh up -d
 ```
 
 Brings up Dograh's own images (`ghcr.io/dograh-hq/dograh-api` / `dograh-ui`) plus dedicated
-`dograh-postgres`/`dograh-redis`/`dograh-minio` (separate from Ringly's own `postgres` service).
+`dograh-postgres`/`dograh-redis`/`dograh-minio` (separate from Tarho's own `postgres` service).
 Dashboard: `http://localhost:3010`. API: `http://localhost:8000`. All dev-only credentials —
 replace before any non-local deployment. If you already run a separate Dograh instance
 elsewhere, stop it first (this profile publishes the same default host ports).
 
-**Why there's no code integration**: row #38b found there's no API for Ringly's own code to hand
+**Why there's no code integration**: row #38b found there's no API for Tarho's own code to hand
 Dograh a call it already originated — Dograh always owns call origination itself, on every
 integration path it exposes (confirmed against its real docs, not guessed). So Dograh and
-Ringly coexist as two independent Stasis applications on the *same* Asterisk PBX instead:
+Tarho coexist as two independent Stasis applications on the *same* Asterisk PBX instead:
 
 - **Asterisk side** (`ari.conf`): a second ARI app user, `[dograh]` / `dograh-dev-ari`. In
   Dograh's dashboard, its Asterisk ARI telephony configuration needs "Stasis App Name" = `dograh`
@@ -146,7 +146,7 @@ Ringly coexist as two independent Stasis applications on the *same* Asterisk PBX
   `dograh` profile's containers — same default Compose network, no extra networking needed).
 - **Dialplan** (`extensions.conf`): a `[dograh_ai]` context routing straight to `Stasis(dograh)`.
   Extension `1002` is already seeded into this context (see "Seeded test extensions" above) —
-  separate from `ride_hailing`/`call_center`. Calls never move between Dograh's app and Ringly's
+  separate from `ride_hailing`/`call_center`. Calls never move between Dograh's app and Tarho's
   mid-call, by design — see the escalation bullet below for why.
 - **External media** (`websocket_client.conf`): a `[dograh_media]` connection for
   `chan_websocket`/`res_websocket_client` (confirmed loaded in this image — module names
@@ -158,7 +158,7 @@ Ringly coexist as two independent Stasis applications on the *same* Asterisk PBX
 - **Escalation to a human**: Dograh's own ARI app keeps Stasis/bridge ownership of a caller's
   channel for the entire life of the call, on every integration path it exposes — confirmed live,
   twice, that pulling that channel OUT of Dograh's bridge (a raw ARI `/channels/{id}/move`, or a
-  SIP REFER sent by Ringly) makes Dograh's own `ari_manager.py` treat it as the call ending and
+  SIP REFER sent by Tarho) makes Dograh's own `ari_manager.py` treat it as the call ending and
   tear down its bridge/channels within milliseconds, hanging up the caller. So escalation never
   moves or removes anything from Dograh's bridge — it only ever adds to it:
     1. Dograh's dashboard is configured with a native **Call Transfer** tool pointed at a Dynamic
@@ -166,9 +166,9 @@ Ringly coexist as two independent Stasis applications on the *same* Asterisk PBX
        when the caller asks for a person, and it returns a fixed destination,
        `PJSIP/supportregistrar`.
     2. `supportregistrar` is `QueueTransferRegistrarService`'s own real, always-registered SIP
-       endpoint (`Ringly.Samples.WebApi`, via `SipSorceryCallClient`). Dograh dials it using its
+       endpoint (`Tarho.Samples.WebApi`, via `SipSorceryCallClient`). Dograh dials it using its
        own native transfer machinery and adds the resulting channel into its own existing bridge
-       — Ringly never touches Dograh's channel at all.
+       — Tarho never touches Dograh's channel at all.
     3. `QueueTransferRegistrarService` answers, then polls ARI to find which bridge Dograh just
        placed that channel into (`GET /channels` + `GET /bridges`, no "get bridge by channel"
        resource exists), starts MOH on it, and publishes it as a waiting customer the same way a
@@ -204,7 +204,7 @@ seeded or scripted:
 ### Talk to the AI agent
 
 Once the dashboard is configured, dial `1002` from any already-registered sample app's Call
-screen (see e.g. [Ringly.Samples.Maui's README](../samples/Ringly.Samples.Maui/README.md)) —
+screen (see e.g. [Tarho.Samples.Maui's README](../samples/Tarho.Samples.Maui/README.md)) —
 it's an ordinary call from the app's own perspective, no app code involved.
 
 **Verified locally** (2026-08-21): `chan_websocket`/`res_websocket_client`/`res_http_websocket`/
@@ -214,7 +214,7 @@ it's an ordinary call from the app's own perspective, no app code involved.
 (`--force-recreate --renew-anon-volumes` needed — same `/etc/asterisk` volume gotcha as row
 #19b); `docker compose --profile dograh up -d` brings up all 5 services healthy; confirmed
 bidirectional container-name connectivity — `dograh-api` reached `asterisk:8088`'s ARI (`200` on
-`/ari/asterisk/info` with the `ringly` credentials) and `asterisk` resolved `dograh-api` by DNS;
+`/ari/asterisk/info` with the `tarho` credentials) and `asterisk` resolved `dograh-api` by DNS;
 extension `1002` reassigned to `dograh_ai`/`allow=ulaw` (confirmed via `pjsip show endpoint
 1002`); a real sign-up against `dograh-api`'s `/api/v1/auth/signup` returned 200 with a valid
 JWT (see `BACKEND_API_ENDPOINT` below); the `default` MOH class now has real audio (see below).

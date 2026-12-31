@@ -1,21 +1,21 @@
 <Solution>
   <Folder Name="/Libraries/">
-    <Project Path="../Ringly.Abstractions/Ringly.Abstractions.csproj" />
-    <Project Path="../Ringly.Asterisk/Ringly.Asterisk.csproj" />
-    <Project Path="../Ringly.Storage.AzureBlob/Ringly.Storage.AzureBlob.csproj" />
-    <Project Path="../Ringly.Twilio/Ringly.Twilio.csproj" />
-    <Project Path="../Ringly.Client/Ringly.Client.csproj" />
-    <Project Path="../Ringly.Client.Audio/Ringly.Client.Audio.csproj" />
-    <Project Path="../Ringly.Client.Avalonia/Ringly.Client.Avalonia.csproj" />
-    <Project Path="../Ringly.Client.Blazor/Ringly.Client.Blazor.csproj" />
-    <Project Path="../Ringly.Client.Maui/Ringly.Client.Maui.csproj" />
+    <Project Path="../Tarho.Abstractions/Tarho.Abstractions.csproj" />
+    <Project Path="../Tarho.Asterisk/Tarho.Asterisk.csproj" />
+    <Project Path="../Tarho.Storage.AzureBlob/Tarho.Storage.AzureBlob.csproj" />
+    <Project Path="../Tarho.Twilio/Tarho.Twilio.csproj" />
+    <Project Path="../Tarho.Client/Tarho.Client.csproj" />
+    <Project Path="../Tarho.Client.Audio/Tarho.Client.Audio.csproj" />
+    <Project Path="../Tarho.Client.Avalonia/Tarho.Client.Avalonia.csproj" />
+    <Project Path="../Tarho.Client.Blazor/Tarho.Client.Blazor.csproj" />
+    <Project Path="../Tarho.Client.Maui/Tarho.Client.Maui.csproj" />
   </Folder>
-  <Project Path="Ringly.Samples.BlazorHybrid/Ringly.Samples.BlazorHybrid.csproj" />
-  <Project Path="Ringly.Samples.BlazorServer/Ringly.Samples.BlazorServer.csproj" />
-  <Project Path="Ringly.Samples.BlazorWebAssembly/Ringly.Samples.BlazorWebAssembly.csproj" />
-  <Project Path="Ringly.Samples.Console/Ringly.Samples.Console.csproj" />
-  <Project Path="Ringly.Samples.Maui/Ringly.Samples.Maui.csproj" />
-  <Project Path="Ringly.Samples.WebApi/Ringly.Samples.WebApi.csproj" />
-  <Project Path="Ringly.Samples.WebApi.Tests.Unit/Ringly.Samples.WebApi.Tests.Unit.csproj" />
-  <Project Path="Ringly.Samples.Avalonia/Ringly.Samples.Avalonia.csproj" />
+  <Project Path="Tarho.Samples.BlazorHybrid/Tarho.Samples.BlazorHybrid.csproj" />
+  <Project Path="Tarho.Samples.BlazorServer/Tarho.Samples.BlazorServer.csproj" />
+  <Project Path="Tarho.Samples.BlazorWebAssembly/Tarho.Samples.BlazorWebAssembly.csproj" />
+  <Project Path="Tarho.Samples.Console/Tarho.Samples.Console.csproj" />
+  <Project Path="Tarho.Samples.Maui/Tarho.Samples.Maui.csproj" />
+  <Project Path="Tarho.Samples.WebApi/Tarho.Samples.WebApi.csproj" />
+  <Project Path="Tarho.Samples.WebApi.Tests.Unit/Tarho.Samples.WebApi.Tests.Unit.csproj" />
+  <Project Path="Tarho.Samples.Avalonia/Tarho.Samples.Avalonia.csproj" />
 </Solution>

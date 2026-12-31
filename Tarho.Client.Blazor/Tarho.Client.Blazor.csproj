@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <Description>A complete phone for Blazor WebAssembly and Blazor Server in one line: SIP voice and video calls over WebRTC.</Description>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+    <!-- Asks for a try around every call to the browser. TarhoPhone already handles what they throw. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <PackageReference Include="System.Reactive" Version="7.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tarho.Client\Tarho.Client.csproj" />
+  </ItemGroup>
+
+  <!-- wwwroot/tarho-phone.js is built from Scripts by hand, so that building this project doesn't
+       need Node: see Scripts/package.json. -->
+  <ItemGroup>
+    <Content Remove="Scripts\**" />
+    <None Remove="Scripts\**" />
+    <None Include="Scripts\tarho-phone.js;Scripts\package.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tarho.Client.Blazor.Tests.Unit" />
+  </ItemGroup>
+
+</Project>

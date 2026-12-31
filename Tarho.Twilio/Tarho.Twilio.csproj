@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Calls, queues, transfers and AI voice agents on Twilio, with its webhooks. One line of setup: AddTarhoTwilio.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- TwilioWebhookController needs ASP.NET Core MVC types (ControllerBase, [ApiController],
+         IActionResult) and ConversationRelayWebSocketMiddleware needs its WebSocket types, even
+         though this is a plain class library, not a web app — the consuming app's own host
+         wires both into its pipeline. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Microsoft.Extensions.Options comes in transitively via the AspNetCore.App
+         FrameworkReference above — no explicit PackageReference needed. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="RESTFulSense" Version="3.2.0" />
+    <PackageReference Include="System.Reactive" Version="7.0.0" />
+    <PackageReference Include="Xeption" Version="2.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tarho.Abstractions\Tarho.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

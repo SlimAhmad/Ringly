@@ -18,8 +18,8 @@ docker/asterisk/config/rtp.conf's externaddr comment for the full story:
   - docker/asterisk/config/rtp.conf's externaddr (the RTP/ICE engine's OWN, completely separate
     NAT-traversal setting - pjsip.conf's external_media_address only rewrites the SDP's "c="
     line; the actual "a=candidate:...typ host" line real clients dial into comes from here)
-  - samples/Ringly.Samples.Maui/MauiProgram.cs's and
-    samples/Ringly.Samples.BlazorHybrid/MauiProgram.cs's LanHost constant (what
+  - samples/Tarho.Samples.Maui/MauiProgram.cs's and
+    samples/Tarho.Samples.BlazorHybrid/MauiProgram.cs's LanHost constant (what
     each MAUI app on a real Android device uses to reach Asterisk/coturn - both samples carry
     their own independent copy, see either file's own comment for why)
 
@@ -49,8 +49,8 @@ $turnConf = Join-Path $PSScriptRoot "coturn\turnserver.conf"
 $pjsipConf = Join-Path $PSScriptRoot "asterisk\config\pjsip.conf"
 $rtpConf = Join-Path $PSScriptRoot "asterisk\config\rtp.conf"
 $mauiPrograms = @(
-    (Join-Path $repoRoot "samples\Ringly.Samples.Maui\MauiProgram.cs"),
-    (Join-Path $repoRoot "samples\Ringly.Samples.BlazorHybrid\MauiProgram.cs")
+    (Join-Path $repoRoot "samples\Tarho.Samples.Maui\MauiProgram.cs"),
+    (Join-Path $repoRoot "samples\Tarho.Samples.BlazorHybrid\MauiProgram.cs")
 )
 $composeFile = Join-Path $PSScriptRoot "docker-compose.yml"
 
@@ -76,40 +76,40 @@ if ($updatedTurnConf -notmatch "(?m)^external-ip=$([regex]::Escape($ip))$") {
 Set-Content -Path $turnConf -Value $updatedTurnConf -NoNewline
 Write-Host "Updated $turnConf"
 
-# pjsip.conf: same "ringly:lan-ip" marker convention as MauiProgram.cs below, but there are two
+# pjsip.conf: same "tarho:lan-ip" marker convention as MauiProgram.cs below, but there are two
 # values on two separate lines right after the marker (external_media_address and
 # external_signaling_address), both needing the same new IP.
 $pjsipContent = Get-Content $pjsipConf -Raw
-$pjsipPattern = '(; ringly:lan-ip\r?\n\[transport-udp\]\r?\ntype = transport\r?\nprotocol = udp\r?\nbind = 0\.0\.0\.0\r?\nexternal_media_address = )[^\r\n]*(\r?\nexternal_signaling_address = )[^\r\n]*'
+$pjsipPattern = '(; tarho:lan-ip\r?\n\[transport-udp\]\r?\ntype = transport\r?\nprotocol = udp\r?\nbind = 0\.0\.0\.0\r?\nexternal_media_address = )[^\r\n]*(\r?\nexternal_signaling_address = )[^\r\n]*'
 $pjsipEvaluator = [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $m.Groups[1].Value + $ip + $m.Groups[2].Value + $ip }
 $updatedPjsipContent = [System.Text.RegularExpressions.Regex]::Replace($pjsipContent, $pjsipPattern, $pjsipEvaluator)
 if ($updatedPjsipContent -eq $pjsipContent -and $pjsipContent -notmatch [regex]::Escape($ip)) {
-    Write-Warning "ringly:lan-ip marker not found in $pjsipConf - check the file wasn't restructured."
+    Write-Warning "tarho:lan-ip marker not found in $pjsipConf - check the file wasn't restructured."
 }
 Set-Content -Path $pjsipConf -Value $updatedPjsipContent -NoNewline
 Write-Host "Updated $pjsipConf"
 
 # rtp.conf: same marker convention, single externaddr=... line right after it.
 $rtpContent = Get-Content $rtpConf -Raw
-$updatedRtpContent = $rtpContent -replace '(?m)(?<=; ringly:lan-ip\r?\n)externaddr=.*$', "externaddr=$ip"
+$updatedRtpContent = $rtpContent -replace '(?m)(?<=; tarho:lan-ip\r?\n)externaddr=.*$', "externaddr=$ip"
 if ($updatedRtpContent -eq $rtpContent -and $rtpContent -notmatch [regex]::Escape($ip)) {
-    Write-Warning "ringly:lan-ip marker not found in $rtpConf - check the file wasn't restructured."
+    Write-Warning "tarho:lan-ip marker not found in $rtpConf - check the file wasn't restructured."
 }
 Set-Content -Path $rtpConf -Value $updatedRtpContent -NoNewline
 Write-Host "Updated $rtpConf"
 
 # MauiProgram.cs (both samples): replace only the string literal on the line right after the
-# "ringly:lan-ip" marker comment, so this keeps working even if the constant gets renamed again
-# later. Looped since Ringly.Samples.Maui and Ringly.Samples.BlazorHybrid each carry their own
+# "tarho:lan-ip" marker comment, so this keeps working even if the constant gets renamed again
+# later. Looped since Tarho.Samples.Maui and Tarho.Samples.BlazorHybrid each carry their own
 # independent copy of this constant (separate MAUI processes, separate DI containers).
-$pattern = '(// ringly:lan-ip\r?\n\s*const string \w+ = ")[^"]*(";)'
+$pattern = '(// tarho:lan-ip\r?\n\s*const string \w+ = ")[^"]*(";)'
 $evaluator = [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $m.Groups[1].Value + $ip + $m.Groups[2].Value }
 
 foreach ($mauiProgram in $mauiPrograms) {
     $mauiContent = Get-Content $mauiProgram -Raw
     $updatedMauiContent = [System.Text.RegularExpressions.Regex]::Replace($mauiContent, $pattern, $evaluator)
     if ($updatedMauiContent -eq $mauiContent -and $mauiContent -notmatch [regex]::Escape($ip)) {
-        Write-Warning "ringly:lan-ip marker not found in $mauiProgram - check the file wasn't restructured."
+        Write-Warning "tarho:lan-ip marker not found in $mauiProgram - check the file wasn't restructured."
     }
     Set-Content -Path $mauiProgram -Value $updatedMauiContent -NoNewline
     Write-Host "Updated $mauiProgram"
@@ -137,4 +137,4 @@ docker rmi docker-coturn:latest docker-asterisk:latest 2>$null
 docker compose -f $composeFile up -d --build coturn asterisk
 
 Write-Host ""
-Write-Host "Done. Rebuild/redeploy the MAUI apps (Ringly.Samples.Maui and Ringly.Samples.BlazorHybrid, Windows + Android) to pick up the new host address."
+Write-Host "Done. Rebuild/redeploy the MAUI apps (Tarho.Samples.Maui and Tarho.Samples.BlazorHybrid, Windows + Android) to pick up the new host address."

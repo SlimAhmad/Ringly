@@ -1,6 +1,6 @@
 # SIP Trunking
 
-`Ringly.Abstractions` defines PSTN trunking contracts — dialing out through
+`Tarho.Abstractions` defines PSTN trunking contracts — dialing out through
 a real phone number provider, inbound masked calling, and spend/concurrency limits.
 Asterisk-only in this repo today; there's no Twilio trunking implementation.
 
@@ -14,7 +14,7 @@ public partial interface ISipTrunkProvider
     ValueTask<TrunkCallLimitStatus> RetrieveSpendStatusAsync(string trunkName);
 }
 
-// App-owned — no implementation ships from Ringly.
+// App-owned — no implementation ships from Tarho.
 public interface IMaskingSessionStore
 {
     ValueTask<MaskingSession?> RetrieveByMaskedNumberAsync(string maskedNumber);
@@ -45,21 +45,21 @@ public class MaskingSession
 }
 ```
 
-## Asterisk — `Ringly.Asterisk`
+## Asterisk — `Tarho.Asterisk`
 
 ```bash
-dotnet add package Ringly.Asterisk
+dotnet add package Tarho.Asterisk
 ```
 
 Trunking keeps its own ARI connection, deliberately separate from the one calls and queues
 use — it is treated as its own concern with its own broker.
 
 ```csharp
-services.AddRinglyTrunking(options =>
+services.AddTarhoTrunking(options =>
 {
     options.BaseUrl = "http://localhost:8088";
-    options.Username = "ringly";
-    options.Password = "ringly-dev-ari";
+    options.Username = "tarho";
+    options.Password = "tarho-dev-ari";
     options.StasisAppName = "call_center_app";
     options.TrunkDialplanContext = "call_center";
 });
@@ -90,7 +90,7 @@ services.AddScoped<IMaskedCallOrchestrationService, MaskedCallOrchestrationServi
 ```csharp
 public MaskedCallOrchestrationService(
     IMaskingSessionStore maskingSessionStore,
-    ICallProvider callProvider,        // from Ringly.Abstractions — see call-provider.md
+    ICallProvider callProvider,        // from Tarho.Abstractions — see call-provider.md
     ILoggingBroker loggingBroker)
 ```
 
@@ -102,7 +102,7 @@ trunk exceeds its concurrency or daily-spend limit. The default notifier only wr
 log line, so register your own `ITrunkSpendAlertNotifier` to be paged:
 
 ```csharp
-services.AddRinglyTrunkSpendAlerts(options =>
+services.AddTarhoTrunkSpendAlerts(options =>
     options.PollInterval = TimeSpan.FromMinutes(5)); // default
 ```
 

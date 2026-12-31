@@ -1,0 +1,117 @@
+using Microsoft.EntityFrameworkCore;
+using Tarho.Client.SipSorcery;
+using Tarho.Samples.WebApi;
+using Tarho.Samples.WebApi.Brokers.Storages;
+using Tarho.Samples.WebApi.Services.Foundations.Recordings;
+using Tarho.Samples.WebApi.Services.Foundations.SupportQueues;
+using Tarho.Samples.WebApi.Services.Foundations.TelephonyCalls;
+using Tarho.Samples.WebApi.Services.Foundations.TelephonyDevices;
+using Tarho.Samples.WebApi.Services.Foundations.TelephonyIdentities;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+
+// Matches docker/asterisk/config/ari.conf's dev credentials exactly — this sample works
+// against `docker compose up -d` (see docker/README.md) with zero edits. Override via
+// appsettings.Development.json or environment variables for a real deployment.
+//
+// Credentials and queues are kept in SQL Server, so they survive a restart. For a quick try
+// without a database, UseInMemoryStores() replaces both lines.
+builder.Services.AddTarhoAsterisk(builder.Configuration.GetSection("Asterisk"))
+    .UseSipCredentialsStore<SqlSipCredentialsStore>()
+    .UseQueueRegistry<SqlQueueRegistry>()
+    .AddCallCenter();
+
+builder.Services.AddScoped<ISupportQueueService, SupportQueueService>();
+builder.Services.AddScoped<IRecordingService, RecordingService>();
+
+// Finished recordings go to Azure Blob Storage. Points at Azurite (docker-compose) by default for
+// local dev, see appsettings.json's AzureBlob section.
+builder.Services.AddTarhoAzureBlobStorage(builder.Configuration.GetSection("AzureBlob"));
+
+builder.Services.Configure<RecordingSpoolOptions>(builder.Configuration.GetSection("RecordingSpool"));
+
+// Ties SupportController's real customer-routing flow to AgentsController's broadcast/claim
+// endpoints — see SupportQueueBroadcastRegistry's own comment for the full rationale.
+builder.Services.AddSingleton<SupportQueueBroadcastRegistry>();
+
+// StorageBroker owns a DbContext — Scoped, not Singleton (DbContext isn't thread-safe for
+// concurrent requests) and not Transient (a fresh EF change-tracker per request is standard,
+// but per-injection-site would be wasteful/inconsistent within one request).
+builder.Services.AddScoped<IStorageBroker, StorageBroker>();
+builder.Services.AddScoped<ITelephonyIdentityService, TelephonyIdentityService>();
+builder.Services.AddScoped<ITelephonyDeviceService, TelephonyDeviceService>();
+builder.Services.AddScoped<ITelephonyCallService, TelephonyCallService>();
+builder.Services.AddScoped<ClientCredentialsService>();
+
+// Bridges calls a client dials directly (not just server-originated ones via /calls) — see
+// RideHailingCallRouter's own comment for why this is needed. Registered as a Singleton (not via
+// the AddHostedService<T>() shorthand) so TelephonyCallTrackingService can also resolve it by its
+// ICallLifecycleEventSource interface — AddHostedService<T>() alone only exposes T as IHostedService.
+builder.Services.AddSingleton<RideHailingCallRouter>();
+builder.Services.AddSingleton<ICallLifecycleEventSource>(sp => sp.GetRequiredService<RideHailingCallRouter>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<RideHailingCallRouter>());
+
+// Writes/updates TelephonyCall rows as real calls progress — see TelephonyCallTrackingService's
+// own comment for why this is a separate service rather than folded into RideHailingCallRouter.
+builder.Services.AddHostedService<TelephonyCallTrackingService>();
+
+// Uploads a recording to blob storage once it actually finishes, whether by explicit Stop or
+// because the call just hung up on its own — see RecordingFinalizer's own comment for why this
+// replaced the upload logic that used to live inline in RecordingsController.PostStopAsync.
+builder.Services.AddHostedService<RecordingFinalizer>();
+
+// See QueueTransferRegistrarService's own comment for why this exists — Dograh's native Call
+// Transfer tool can only dial a real, registered SIP endpoint, so this WebApi process itself
+// registers one. "localhost" — the WebApi runs on the same Windows host Asterisk's ports are
+// published to, same as samples/Tarho.Samples.Maui's own Windows-platform RegistrarHost.
+builder.Services.Configure<SipSorceryCallOptions>(options =>
+{
+    options.RegistrarHost = "localhost:5060";
+    options.RegistrationExpirySeconds = 120;
+});
+
+builder.Services.AddHostedService<QueueTransferRegistrarService>();
+
+var app = builder.Build();
+
+// Moved out of StorageBroker's own constructor — a DbContext constructor calling Database.Migrate()
+// blocks EF Core's design-time tooling outright: `dotnet ef migrations add` instantiates the
+// context via its real constructor to read the current model, and once that model has ANY pending
+// change (exactly the situation right before adding a new migration for it), Migrate() throws
+// PendingModelChangesWarning as an error before the new migration can even be scaffolded — a
+// chicken-and-egg problem confirmed live while adding the SupportQueues migration. Calling it once
+// here instead, against a real DI scope, keeps the "auto-create schema on startup" behavior without
+// ever running as a side effect of the design-time tooling itself.
+using (IServiceScope migrationScope = app.Services.CreateScope())
+{
+    var storageBroker = (Tarho.Samples.WebApi.Brokers.Storages.StorageBroker)
+        migrationScope.ServiceProvider.GetRequiredService<IStorageBroker>();
+
+    storageBroker.Database.Migrate();
+}
+
+// The blob container isn't created automatically the first time a recording is uploaded — an
+// upload against a missing container just 404s. Created once here at startup instead.
+using (IServiceScope blobScope = app.Services.CreateScope())
+{
+    var azureBlobBroker = blobScope.ServiceProvider
+        .GetRequiredService<Tarho.Storage.AzureBlob.Brokers.IAzureBlobBroker>();
+
+    await azureBlobBroker.EnsureContainerExistsAsync();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.MapControllers();
+
+// Walks through the same flow as docs/getting-started.md, as real HTTP endpoints. Every route is
+// now a controller — see Controllers/: ClientsController (credentials), QueuesController,
+// CallsController, SupportController.
+
+app.Run();

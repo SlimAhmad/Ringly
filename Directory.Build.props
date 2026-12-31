@@ -13,8 +13,8 @@
     <Authors>Ahmad Salim</Authors>
     <Copyright>Copyright (c) 2026 Ahmad Salim</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/SlimAhmad/Ringly</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/SlimAhmad/Ringly</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/SlimAhmad/Tarho</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/SlimAhmad/Tarho</RepositoryUrl>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <PackageTags>sip;voip;webrtc;calls;telephony;asterisk;twilio;call-center;softphone;maui;avalonia;blazor</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
@@ -24,7 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)docs/assets/ringly-icon-128.png"
+    <None Include="$(MSBuildThisFileDirectory)docs/assets/tarho-icon-128.png"
           Pack="true" PackagePath="icon.png" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)docs/package-readme.md"
           Pack="true" PackagePath="README.md" Visible="false" />

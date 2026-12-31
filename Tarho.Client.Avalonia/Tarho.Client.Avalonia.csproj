@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>A complete phone for Avalonia apps in one line: SIP calls with microphone, speaker, echo cancelling and ringtones.</Description>
+    <TargetFramework />
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <Compile Include="..\Tarho.Client.Shared\*.cs" LinkBase="Platforms\Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tarho.Client.Audio\Tarho.Client.Audio.csproj" />
+  </ItemGroup>
+
+</Project>
