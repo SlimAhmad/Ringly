@@ -40,7 +40,7 @@ Twilio owns STT/TTS/interruption handling; this package owns the WebSocket
 transport, TwiML redirect, and session bookkeeping. **You supply the actual LLM
 call** — that's the one seam this package doesn't fill in for you.
 
-```csharp
+```bash
 dotnet add package Ringly.AiAgent.Twilio
 ```
 
@@ -62,25 +62,12 @@ public class MyAiAgentResponder : IAiAgentResponder
 ### 2. Register everything
 
 ```csharp
-services.Configure<ConversationRelayOptions>(options =>
-    // The wss:// URL Twilio's <ConversationRelay> connects out to — must be publicly
-    // reachable by Twilio. The per-session id is appended as a path segment automatically.
-    options.WebSocketBaseUrl = "wss://your-public-host/conversationrelay");
-
-services.AddSingleton<IAiAgentResponder, MyAiAgentResponder>();
-
-// Registered as a concrete type — the WebSocket middleware takes
-// TwilioConversationRelayProvider directly, not just the IAiVoiceAgentProvider interface.
-services.AddSingleton<TwilioConversationRelayProvider>();
-services.AddSingleton<IAiVoiceAgentProvider>(sp => sp.GetRequiredService<TwilioConversationRelayProvider>());
-```
-
-```csharp
-public TwilioConversationRelayProvider(
-    ITwilioBroker twilioBroker,        // Ringly.Twilio — reuse the same singleton
-    ILoggingBroker loggingBroker,      // Ringly.Twilio.Brokers.ILoggingBroker
-    IAiAgentResponder aiAgentResponder,
-    IOptions<ConversationRelayOptions> options)
+services.AddRinglyTwilio(configuration.GetSection("Twilio"))
+    .UseInMemoryStores()
+    .AddAiAgent<MyAiAgentResponder>(options =>
+        // The wss:// URL Twilio's <ConversationRelay> connects out to — must be publicly
+        // reachable by Twilio. The per-session id is appended as a path segment automatically.
+        options.WebSocketBaseUrl = "wss://your-public-host/conversationrelay");
 ```
 
 ### 3. Wire the WebSocket middleware

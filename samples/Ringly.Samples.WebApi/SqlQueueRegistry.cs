@@ -5,10 +5,10 @@ using Ringly.Samples.WebApi.Services.Foundations.SupportQueues;
 
 namespace Ringly.Samples.WebApi;
 
-// The real, SQL-Server-backed IQueueRegistry implementation, replacing InMemoryQueueRegistry —
-// same rationale as SqlSipCredentialsStore replacing InMemorySipCredentialsStore: queues
+// The real, SQL-Server-backed IQueueRegistry implementation, used instead of the library's InMemoryQueueRegistry —
+// same rationale as SqlSipCredentialsStore: queues
 // registered via the UI/API need to survive a WebApi restart, not vanish the moment the process
-// recycles. InMemoryQueueRegistry stays in the codebase as a zero-setup fallback, same precedent.
+// recycles.
 //
 // Maps HoldingBridge (the library's thin BridgeId/QueueName contract) onto SupportQueue (this
 // sample's richer storage row, which also tracks MusicOnHoldClass for the UI's own create form).

@@ -1,4 +1,4 @@
-# SIP Trunk Provider Deployment (Ringly-Reference.md §8.7)
+# SIP Trunk Provider Deployment
 
 Row #28. Unlike Asterisk/Postgres/coturn, a real SIP trunk provider account (e.g. Twilio
 Elastic SIP Trunking) can't be stood up in this repo — it's a real external account with real

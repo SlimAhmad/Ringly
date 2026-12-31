@@ -3,8 +3,8 @@ using Ringly.CallCenter.Abstractions.Models;
 namespace Ringly.CallCenter.Abstractions;
 
 // App-level persistence contract — Ringly needs to look up a queue's HoldingBridge by name to
-// route a cold support request into it, but doesn't own where that gets stored; no concrete
-// implementation ships from this library. RegisterAsync is called by CreateQueueAsync's
+// route a cold support request into it, but doesn't own where that gets stored.
+// InMemoryQueueRegistry is there for trying things out. RegisterAsync is called by CreateQueueAsync's
 // implementations (§3.3) at creation time so RetrieveByNameAsync can find it later.
 public interface IQueueRegistry
 {

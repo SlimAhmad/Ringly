@@ -30,20 +30,14 @@ A queue is an Asterisk "holding" bridge; `CreateQueueAsync` also registers it in
 `IQueueRegistry` so `ICallProvider.RouteToQueueAsync` (see
 [call-provider.md](call-provider.md)) can find it by name later.
 
-```csharp
+```bash
 dotnet add package Ringly.CallCenter.Asterisk
 ```
 
 ```csharp
-services.AddSingleton<IQueueRegistry, /* your implementation */>();
-services.AddScoped<ICallCenterProvider, AsteriskCallCenterFoundationService>();
-```
-
-```csharp
-public AsteriskCallCenterFoundationService(
-    IAsteriskBroker asteriskBroker,     // Ringly.Asterisk — reuse the same singleton
-    IQueueRegistry queueRegistry,
-    ILoggingBroker loggingBroker)       // Ringly.Asterisk.Brokers.ILoggingBroker
+services.AddRinglyAsterisk(configuration.GetSection("Asterisk"))
+    .UseInMemoryStores()      // or .UseQueueRegistry<YourQueueRegistry>()
+    .AddCallCenter();
 ```
 
 ```csharp
@@ -62,18 +56,14 @@ callCenterProvider.StreamTransferRequests().Subscribe(async transferEvent =>
 
 A queue maps to a Twilio TaskRouter TaskQueue.
 
-```csharp
+```bash
 dotnet add package Ringly.CallCenter.Twilio
 ```
 
 ```csharp
-services.AddScoped<ICallCenterProvider, TwilioCallCenterProvider>();
-```
-
-```csharp
-public TwilioCallCenterProvider(
-    ITwilioBroker twilioBroker,       // Ringly.Twilio — reuse the same singleton
-    ILoggingBroker loggingBroker)     // Ringly.Twilio.Brokers.ILoggingBroker
+services.AddRinglyTwilio(configuration.GetSection("Twilio"))
+    .UseInMemoryStores()
+    .AddCallCenter();
 ```
 
 `CreateQueueAsync` needs `TwilioOptions.WorkspaceSid` set (see

@@ -1,11 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Ringly.Abstractions;
-using Ringly.Asterisk.Brokers;
-using Ringly.Asterisk.Services.Foundations.CallSessions;
-using Ringly.Asterisk.Services.Foundations.SipEndpoints;
-using Ringly.Asterisk.Services.Processings.Provisioning;
-using Ringly.CallCenter.Abstractions;
-using Ringly.CallCenter.Asterisk.Services.Foundations.Queues;
 using Ringly.Client.SipSorcery;
 using Ringly.Samples.WebApi;
 using Ringly.Samples.WebApi.Brokers.Storages;
@@ -14,8 +7,6 @@ using Ringly.Samples.WebApi.Services.Foundations.SupportQueues;
 using Ringly.Samples.WebApi.Services.Foundations.TelephonyCalls;
 using Ringly.Samples.WebApi.Services.Foundations.TelephonyDevices;
 using Ringly.Samples.WebApi.Services.Foundations.TelephonyIdentities;
-using Ringly.Storage.Abstractions;
-using Ringly.Storage.AzureBlob.Services.Foundations.RecordingStorage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,51 +16,26 @@ builder.Services.AddOpenApi();
 // Matches docker/asterisk/config/ari.conf's dev credentials exactly — this sample works
 // against `docker compose up -d` (see docker/README.md) with zero edits. Override via
 // appsettings.Development.json or environment variables for a real deployment.
-builder.Services.Configure<AsteriskOptions>(builder.Configuration.GetSection("Asterisk"));
+//
+// Credentials and queues are kept in SQL Server, so they survive a restart. For a quick try
+// without a database, UseInMemoryStores() replaces both lines.
+builder.Services.AddRinglyAsterisk(builder.Configuration.GetSection("Asterisk"))
+    .UseSipCredentialsStore<SqlSipCredentialsStore>()
+    .UseQueueRegistry<SqlQueueRegistry>()
+    .AddCallCenter();
 
-builder.Services.AddSingleton<ILoggingBroker, AspNetLoggingBroker>();
-
-// AsteriskBroker owns a persistent ARI WebSocket + AMI TCP connection — singleton, not
-// scoped/transient (see docs/call-provider.md).
-builder.Services.AddSingleton<IAsteriskBroker, AsteriskBroker>();
-
-// SqlSipCredentialsStore depends on ITelephonyIdentityService, which depends on the Scoped
-// IStorageBroker (a DbContext) — so this must be Scoped too, not Singleton like the
-// InMemorySipCredentialsStore it replaces (a Singleton can't depend on a Scoped service).
-builder.Services.AddScoped<ISipCredentialsStore, SqlSipCredentialsStore>();
-
-// SqlQueueRegistry depends on ISupportQueueService, which depends on the Scoped IStorageBroker —
-// so this must be Scoped too, not Singleton like the InMemoryQueueRegistry it replaces (same
-// reasoning as ISipCredentialsStore's own registration above). Queues created via the UI/API now
-// survive a WebApi restart instead of vanishing with the in-memory registry.
-builder.Services.AddScoped<IQueueRegistry, SqlQueueRegistry>();
 builder.Services.AddScoped<ISupportQueueService, SupportQueueService>();
 builder.Services.AddScoped<IRecordingService, RecordingService>();
 
-// Ringly.Storage.AzureBlob (see its own README/comments) — real Azure.Storage.Blobs-backed
-// upload/download/delete/SAS-URL for a finished recording file. Points at Azurite (docker-compose)
-// by default for local dev, see appsettings.json's AzureBlob section's own comment. Fully
-// qualified below (not `using`'d) since Ringly.Storage.AzureBlob.Brokers.ILoggingBroker would
-// otherwise collide with Ringly.Asterisk.Brokers.ILoggingBroker, already in scope from the
-// `using Ringly.Asterisk.Brokers;` above.
-builder.Services.Configure<Ringly.Storage.AzureBlob.Brokers.AzureBlobOptions>(
-    builder.Configuration.GetSection("AzureBlob"));
+// Finished recordings go to Azure Blob Storage. Points at Azurite (docker-compose) by default for
+// local dev, see appsettings.json's AzureBlob section.
+builder.Services.AddRinglyAzureBlobStorage(builder.Configuration.GetSection("AzureBlob"));
 
 builder.Services.Configure<RecordingSpoolOptions>(builder.Configuration.GetSection("RecordingSpool"));
-
-builder.Services.AddSingleton<
-    Ringly.Storage.AzureBlob.Brokers.ILoggingBroker, Ringly.Storage.AzureBlob.Brokers.LoggingBroker>();
-
-builder.Services.AddSingleton<
-    Ringly.Storage.AzureBlob.Brokers.IAzureBlobBroker, Ringly.Storage.AzureBlob.Brokers.AzureBlobBroker>();
-
-builder.Services.AddSingleton<IRecordingStorageProvider, AzureBlobRecordingStorageProvider>();
 
 // Ties SupportController's real customer-routing flow to AgentsController's broadcast/claim
 // endpoints — see SupportQueueBroadcastRegistry's own comment for the full rationale.
 builder.Services.AddSingleton<SupportQueueBroadcastRegistry>();
-
-builder.Services.AddScoped<IAsteriskSipEndpointConfigFoundationService, AsteriskSipEndpointConfigFoundationService>();
 
 // StorageBroker owns a DbContext — Scoped, not Singleton (DbContext isn't thread-safe for
 // concurrent requests) and not Transient (a fresh EF change-tracker per request is standard,
@@ -78,9 +44,6 @@ builder.Services.AddScoped<IStorageBroker, StorageBroker>();
 builder.Services.AddScoped<ITelephonyIdentityService, TelephonyIdentityService>();
 builder.Services.AddScoped<ITelephonyDeviceService, TelephonyDeviceService>();
 builder.Services.AddScoped<ITelephonyCallService, TelephonyCallService>();
-builder.Services.AddScoped<ICallProvisioningService, CallProvisioningService>();
-builder.Services.AddScoped<ICallProvider, AsteriskCallFoundationService>();
-builder.Services.AddScoped<ICallCenterProvider, AsteriskCallCenterFoundationService>();
 builder.Services.AddScoped<ClientCredentialsService>();
 
 // Bridges calls a client dials directly (not just server-originated ones via /calls) — see

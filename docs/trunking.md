@@ -47,7 +47,7 @@ public class MaskingSession
 
 ## Asterisk — `Ringly.Trunking.Asterisk`
 
-```csharp
+```bash
 dotnet add package Ringly.Trunking.Asterisk
 ```
 
@@ -55,7 +55,7 @@ dotnet add package Ringly.Trunking.Asterisk
 `Ringly.Asterisk`'s — trunking is treated as its own concern with its own broker.
 
 ```csharp
-services.Configure<SipTrunkOptions>(options =>
+services.AddRinglyTrunking(options =>
 {
     options.BaseUrl = "http://localhost:8088";
     options.Username = "ringly";
@@ -63,10 +63,6 @@ services.Configure<SipTrunkOptions>(options =>
     options.StasisAppName = "call_center_app";
     options.TrunkDialplanContext = "call_center";
 });
-
-services.AddSingleton<Ringly.Trunking.Asterisk.Brokers.ILoggingBroker, ConsoleLoggingBroker>();
-services.AddSingleton<ISipTrunkBroker, SipTrunkBroker>(); // owns its own ARI connection — singleton
-services.AddScoped<ISipTrunkFoundationService, SipTrunkFoundationService>();
 ```
 
 ```csharp
@@ -74,10 +70,6 @@ public interface ISipTrunkFoundationService
 {
     ValueTask<Channel> DialOutAsync(string phoneNumber, string trunkName);
 }
-
-public SipTrunkFoundationService(
-    ISipTrunkBroker sipTrunkBroker,
-    ILoggingBroker loggingBroker)
 ```
 
 `DialOutAsync` validates the destination (country-code allow-list, per-trunk
@@ -106,17 +98,12 @@ public MaskedCallOrchestrationService(
 
 `TrunkSpendAlertService` (unit-testable poll logic) + `TrunkSpendAlertBackgroundService`
 (a thin `BackgroundService` wrapper) poll every configured trunk and notify when a
-trunk exceeds its concurrency or daily-spend limit:
+trunk exceeds its concurrency or daily-spend limit. The default notifier only writes a Critical
+log line, so register your own `ITrunkSpendAlertNotifier` to be paged:
 
 ```csharp
-services.Configure<TrunkSpendAlertOptions>(options =>
+services.AddRinglyTrunkSpendAlerts(options =>
     options.PollInterval = TimeSpan.FromMinutes(5)); // default
-
-// LoggingTrunkSpendAlertNotifier just logs at Critical — swap in real paging/alerting
-// for production.
-services.AddSingleton<ITrunkSpendAlertNotifier, LoggingTrunkSpendAlertNotifier>();
-services.AddSingleton<ITrunkSpendAlertService, TrunkSpendAlertService>();
-services.AddHostedService<TrunkSpendAlertBackgroundService>();
 ```
 
 ### Provider account setup

@@ -1,13 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using Ringly.Abstractions;
 using Ringly.Abstractions.Models;
 using Ringly.CallCenter.Abstractions;
 using Ringly.CallCenter.Abstractions.Models;
-using Ringly.CallCenter.Twilio.Services.Foundations.Queues;
-using Ringly.Samples.Console;
-using Ringly.Twilio.Brokers;
-using Ringly.Twilio.Services.Foundations.CallSessions;
 
 // Twilio backend demo — the counterpart to Ringly.Samples.WebApi's Asterisk backend, showing
 // both server-side pluggable backends behind the same ICallProvider/ICallCenterProvider
@@ -42,7 +38,7 @@ if (string.IsNullOrWhiteSpace(accountSid) ||
 }
 
 bool confirmed = args.Contains("--yes");
-string[] positionalArgs = args.Where(a => a != "--yes").ToArray();
+string[] positionalArgs = args.Where(argument => argument != "--yes").ToArray();
 
 if (positionalArgs.Length < 2)
 {
@@ -55,20 +51,17 @@ string partyBExtension = positionalArgs[1];
 
 var services = new ServiceCollection();
 
-services.Configure<TwilioOptions>(options =>
+services.AddLogging(logging => logging.AddConsole());
+
+services.AddRinglyTwilio(options =>
 {
     options.AccountSid = accountSid;
     options.AuthToken = authToken;
     options.DefaultCallerId = defaultCallerId;
     options.WorkspaceSid = workspaceSid;
-});
-
-services.AddSingleton<ILoggingBroker, ConsoleLoggingBroker>();
-services.AddSingleton<ITwilioBroker, TwilioBroker>();
-services.AddSingleton<InMemorySipCredentialsStore>();
-services.AddSingleton<ISipCredentialsStore>(sp => sp.GetRequiredService<InMemorySipCredentialsStore>());
-services.AddScoped<ICallProvider, TwilioCallProvider>();
-services.AddScoped<ICallCenterProvider, TwilioCallCenterProvider>();
+})
+.UseInMemoryStores()
+.AddCallCenter();
 
 using ServiceProvider provider = services.BuildServiceProvider();
 using IServiceScope scope = provider.CreateScope();

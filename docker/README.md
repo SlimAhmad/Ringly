@@ -1,4 +1,4 @@
-# Local Asterisk Deployment (Ringly-Reference.md §6)
+# Local Asterisk Deployment
 
 Runs Asterisk 23.4.1 locally via Docker for development/testing against `Ringly.Asterisk`. Satisfies §5.3's `>= 20.20/22.10/23.4` StasisBroadcast version requirement.
 
@@ -45,13 +45,12 @@ database, not just a fresh one). Five extensions, seeded with these passwords:
 | `1003` | `ringly-dev-1003` | `ride_hailing` (spare) |
 | `1004` | `ringly-dev-1004` | `ride_hailing` (spare) |
 
-`1000`/`1001` are used by `samples/Ringly.Samples.Maui`'s two-instance call demo. Seeding directly
-into the realtime tables like this sidesteps a confirmed upstream Asterisk bug
-([asterisk/asterisk#1655](https://github.com/asterisk/asterisk/issues/1655)) that
-blocks PJSIP `endpoint` object creation through Asterisk's own dynamic-config ARI
-PUT — the path `Ringly.Asterisk`'s `CallProvisioningService` uses, which is why
-that path still doesn't work end-to-end against this stack (see
-`samples/Ringly.Samples.WebApi`'s README).
+`1000`/`1001` are used by `samples/Ringly.Samples.Maui`'s two-instance call demo.
+
+New extensions made through `ICallProvisioningService` work against this stack too. An
+upstream Asterisk bug ([asterisk/asterisk#1655](https://github.com/asterisk/asterisk/issues/1655))
+stops it from saving the PJSIP `endpoint` object itself, so Ringly writes that one straight to
+this stack's Postgres (`AsteriskOptions.DatabaseConnectionString`).
 
 ## Verified locally
 
@@ -234,5 +233,5 @@ class pointing at it — same `--renew-anon-volumes` gotcha applies after rebuil
 
 ## Not included yet
 
-- Realtime PJSIP backend (§6 item 8) — Done, see row 19b in Ringly-Reference.md.
+- Realtime PJSIP backend (§6 item 8) — Done.
 - Real TLS certificate — this uses a self-signed dev cert (Asterisk and coturn both).
