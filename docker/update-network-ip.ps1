@@ -19,7 +19,7 @@ docker/asterisk/config/rtp.conf's externaddr comment for the full story:
     NAT-traversal setting - pjsip.conf's external_media_address only rewrites the SDP's "c="
     line; the actual "a=candidate:...typ host" line real clients dial into comes from here)
   - samples/Ringly.Samples.Maui/MauiProgram.cs's and
-    samples/Ringly.Samples.BlazorHybrid/MauiProgram.cs's CurrentLanHostAddress constant (what
+    samples/Ringly.Samples.BlazorHybrid/MauiProgram.cs's LanHost constant (what
     each MAUI app on a real Android device uses to reach Asterisk/coturn - both samples carry
     their own independent copy, see either file's own comment for why)
 

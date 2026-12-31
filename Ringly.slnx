@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="Ringly.Abstractions/Ringly.Abstractions.csproj" />
   <Project Path="Ringly.Abstractions.Tests.Unit/Ringly.Abstractions.Tests.Unit.csproj" />
+  <Project Path="Ringly.Abstractions/Ringly.Abstractions.csproj" />
   <Project Path="Ringly.AiAgent.Abstractions/Ringly.AiAgent.Abstractions.csproj" />
   <Project Path="Ringly.AiAgent.Twilio.Tests.Unit/Ringly.AiAgent.Twilio.Tests.Unit.csproj" />
   <Project Path="Ringly.AiAgent.Twilio/Ringly.AiAgent.Twilio.csproj" />
@@ -13,7 +13,13 @@
   <Project Path="Ringly.CallCenter.Twilio.Tests.Unit/Ringly.CallCenter.Twilio.Tests.Unit.csproj" />
   <Project Path="Ringly.CallCenter.Twilio/Ringly.CallCenter.Twilio.csproj" />
   <Project Path="Ringly.Client.Abstractions/Ringly.Client.Abstractions.csproj" />
+  <Project Path="Ringly.Client.Audio/Ringly.Client.Audio.csproj" />
+  <Project Path="Ringly.Client.Avalonia/Ringly.Client.Avalonia.csproj" />
+  <Project Path="Ringly.Client.Maui/Ringly.Client.Maui.csproj" />
   <Project Path="Ringly.Client.SipSorcery/Ringly.Client.SipSorcery.csproj" />
+  <Project Path="Ringly.Client.Tests.Acceptance/Ringly.Client.Tests.Acceptance.csproj" />
+  <Project Path="Ringly.Client.Tests.Unit/Ringly.Client.Tests.Unit.csproj" />
+  <Project Path="Ringly.Client/Ringly.Client.csproj" />
   <Project Path="Ringly.Storage.Abstractions/Ringly.Storage.Abstractions.csproj" />
   <Project Path="Ringly.Storage.AzureBlob.Tests.Unit/Ringly.Storage.AzureBlob.Tests.Unit.csproj" />
   <Project Path="Ringly.Storage.AzureBlob/Ringly.Storage.AzureBlob.csproj" />

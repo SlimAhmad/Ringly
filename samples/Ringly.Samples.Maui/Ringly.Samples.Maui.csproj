@@ -33,9 +33,7 @@
 		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
 		<WindowsPackageType>None</WindowsPackageType>
 
-		<!-- 24.0, the lowest version .NET 11 supports: CustomWindowsAudioEndPoint's Android
-	     counterpart, AndroidAudioEndPoint, needs AudioTrack.Builder/AudioAttributes for correct
-	     VoIP audio routing (see its own file for why), which requires API 23+. -->
+		<!-- The lowest version .NET 11 supports. -->
 	<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
@@ -65,9 +63,6 @@
 		     restore failure. -->
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
-		<!-- Cross-platform (Android + Windows) audio playback for the dial/ring tones — avoids
-		     needing separate platform-specific players for a simple looped in-memory WAV clip. -->
-		<PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
 		<!-- Cross-platform camera capture (CameraView + IFrameAnalyzer) for video calling — chosen
 		     over hand-rolling MediaCapture/Camera2 directly after confirming its analyzer hands back
 		     real per-frame native pixel buffers (WindowsCameraFrame.Bgra, AndroidCameraFrame's CameraX
@@ -80,16 +75,8 @@
 		<PackageReference Include="SIPSorcery.VP8" Version="11.0.1" />
 	</ItemGroup>
 
-	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-		<!-- Real microphone/speaker access for the Windows target, via CustomWindowsAudioEndPoint
-		     (see Platforms/Windows/CustomWindowsAudioEndPoint.cs for why this hand-rolls NAudio
-		     directly instead of using SIPSorceryMedia.Windows's WindowsAudioEndPoint). -->
-		<PackageReference Include="NAudio" Version="3.0.0" />
-	</ItemGroup>
-
 	<ItemGroup>
-		<ProjectReference Include="..\..\Ringly.Client.Abstractions\Ringly.Client.Abstractions.csproj" />
-		<ProjectReference Include="..\..\Ringly.Client.SipSorcery\Ringly.Client.SipSorcery.csproj" />
+		<ProjectReference Include="..\..\Ringly.Client.Maui\Ringly.Client.Maui.csproj" />
 	</ItemGroup>
 
 </Project>

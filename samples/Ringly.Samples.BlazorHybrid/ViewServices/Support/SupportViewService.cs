@@ -1,4 +1,4 @@
-using Ringly.Client.Abstractions;
+using Ringly.Client;
 using Ringly.Client.Abstractions.Models;
 using Ringly.Samples.BlazorHybrid.Brokers.Apis;
 
@@ -7,7 +7,7 @@ namespace Ringly.Samples.BlazorHybrid.ViewServices.Support;
 public sealed class SupportViewService : ISupportViewService
 {
     private readonly ISupportApiBroker supportApiBroker;
-    private readonly ICallClient callClient;
+    private readonly IRinglyPhone phone;
 
     public event Action? StateChanged;
 
@@ -16,10 +16,10 @@ public sealed class SupportViewService : ISupportViewService
     public string StatusMessageColorClass { get; private set; } = string.Empty;
     public bool IsBusy { get; private set; }
 
-    public SupportViewService(ISupportApiBroker supportApiBroker, ICallClient callClient)
+    public SupportViewService(ISupportApiBroker supportApiBroker, IRinglyPhone phone)
     {
         this.supportApiBroker = supportApiBroker;
-        this.callClient = callClient;
+        this.phone = phone;
     }
 
     public async ValueTask RequestSupportAsync()
@@ -36,13 +36,15 @@ public sealed class SupportViewService : ISupportViewService
 
         try
         {
-            // A fresh identity per support request — this app's own manual "Register" flow
-            // (CallViewService/CallScreen) is a separate, independent path against the same
-            // shared ICallClient; using both in the same session re-registers the same SIP UA
-            // under a different identity, which is fine for a sample app but worth knowing.
+            // A new extension for every request: the phone signs in as that one instead.
             Guid clientId = Guid.NewGuid();
             SipCredentials credentials = await this.supportApiBroker.PostCredentialsAsync(clientId);
-            await this.callClient.RegisterAsync(credentials);
+
+            if (!await this.phone.SignInAsync(credentials.Extension, credentials.Password))
+            {
+                throw new InvalidOperationException(this.phone.ErrorMessage);
+            }
+
             await this.supportApiBroker.PostSupportRouteAsync(clientId, this.QueueName);
 
             this.StatusMessage = $"Routed to \"{this.QueueName}\" as {credentials.Extension} — wait for the call.";
