@@ -1,21 +1,13 @@
-@* Core Component — integrates with exactly one view service (ICallViewService), per
-   the-standard-architecture's UI rules. All call-flow state and logic live in the view service;
-   this file only renders and delegates user actions to it. Code lives in CallScreen.razor.cs,
-   not an inline @code block, to keep markup and code separated. Styling uses Tailwind utility
-   classes directly in markup rather than a component-scoped .css file — Tailwind's utility-first
-   model is inherently markup-embedded, so this is where its styling lives by design. *@
 @using Ringly.Samples.BlazorHybrid.Components.Bases
-@using Ringly.Samples.BlazorHybrid.Models.Calls
-@using Ringly.Samples.BlazorHybrid.ViewServices.Calls
 @implements IDisposable
 
 <div class="mx-auto flex min-h-screen max-w-md flex-col gap-6 p-6">
     <h1 class="text-xl font-semibold text-slate-100">Ringly — Blazor Hybrid</h1>
 
-    @if (this.ViewService.State == CallScreenState.Setup)
+    @if (!this.Phone.HasCall)
     {
         <section class="flex flex-col gap-3 rounded-xl bg-slate-900 p-4">
-            <h2 class="text-sm font-medium text-slate-400">Register</h2>
+            <h2 class="text-sm font-medium text-slate-400">Sign in</h2>
             <AppTextInput CssClass="rounded-lg bg-slate-800 px-3 py-2 text-slate-100 placeholder-slate-500"
                           Placeholder="Extension (e.g. 1000)"
                           Value="@this.ViewService.Extension"
@@ -25,10 +17,10 @@
                           Value="@this.ViewService.Password"
                           ValueChanged="@(value => this.ViewService.Password = value)" />
             <AppButton CssClass="rounded-lg bg-indigo-600 px-3 py-2 font-medium text-white hover:bg-indigo-500"
-                       OnClick="@this.OnRegisterClickedAsync">
-                Register
+                       OnClick="@this.OnSignInClickedAsync">
+                Sign in
             </AppButton>
-            <p class="text-sm @this.ViewService.RegistrationStatusColorClass">@this.ViewService.RegistrationStatus</p>
+            <p class="text-sm text-emerald-400">@(this.Phone.IsReady ? $"Signed in as {this.Phone.Extension}" : null)</p>
         </section>
 
         <section class="flex flex-col gap-3 rounded-xl bg-slate-900 p-4">
@@ -49,15 +41,15 @@
             </div>
         </section>
 
-        @if (this.ViewService.CallFailedMessage is not null)
+        @if (this.Phone.ErrorMessage is not null)
         {
-            <p class="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">@this.ViewService.CallFailedMessage</p>
+            <p class="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">@this.Phone.ErrorMessage</p>
         }
     }
     else
     {
         <section class="flex flex-col items-center gap-4 rounded-xl bg-slate-900 p-6">
-            @if (this.ViewService.State == CallScreenState.Active && this.ViewService.CurrentCallIncludesVideo
+            @if (this.Phone.IsInCall && this.Phone.IncludesVideo
                 && this.ViewService.RemoteVideoDataUri is not null)
             {
                 <img src="@this.ViewService.RemoteVideoDataUri" class="w-full rounded-lg bg-black" alt="Remote video" />
@@ -65,58 +57,64 @@
             else
             {
                 <div class="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-600 text-2xl font-semibold text-white">
-                    @AvatarInitials(this.ViewService.CallTargetExtension)
+                    @AvatarInitials(this.Phone.RemoteExtension)
                 </div>
             }
 
-            @if (this.ViewService.State == CallScreenState.Active && this.ViewService.CurrentCallIncludesVideo
-                && !this.ViewService.IsVideoMuted && this.ViewService.LocalVideoDataUri is not null)
+            @if (this.Phone.IsInCall && this.Phone.IncludesVideo
+                && !this.Phone.IsVideoMuted && this.ViewService.LocalVideoDataUri is not null)
             {
-                <!-- Only ever populated on Android — Windows renders its local preview through
-                     MainPage.xaml's native CameraView overlay instead (see
-                     VideoFramePreviewSource.cs's own comment). -->
+                @* Android only. Windows shows the camera on top of this page: see MainPage.xaml. *@
                 <img src="@this.ViewService.LocalVideoDataUri" class="h-24 w-32 self-end rounded-lg bg-black" alt="Local preview" />
             }
 
-            <p class="text-sm text-slate-400">@this.ViewService.CallStateLabel</p>
-            <p class="text-lg font-medium text-slate-100">@this.ViewService.CallTargetExtension</p>
+            <p class="text-sm text-slate-400">@(this.Phone.IsCalling ? "Calling" : this.Phone.IsRinging ? "Incoming call" : "In call with")</p>
+            <p class="text-lg font-medium text-slate-100">@this.Phone.RemoteExtension</p>
 
-            @if (this.ViewService.State == CallScreenState.Active)
+            @if (this.Phone.IsInCall)
             {
-                <p class="font-mono text-slate-300">@this.ViewService.CallElapsedText</p>
+                <p class="font-mono text-slate-300">@this.ViewService.ElapsedText</p>
             }
 
             <div class="flex flex-wrap justify-center gap-4">
-                @if (this.ViewService.State == CallScreenState.Dialing)
+                @if (this.Phone.IsCalling)
                 {
                     <AppButton CssClass="rounded-full bg-red-600 px-6 py-3 font-medium text-white hover:bg-red-500"
                                OnClick="@this.OnHangupClickedAsync">
                         ✕ Cancel
                     </AppButton>
                 }
-                else if (this.ViewService.State == CallScreenState.Incoming)
+                else if (this.Phone.IsRinging)
                 {
                     <AppButton CssClass="rounded-full bg-emerald-600 px-6 py-3 font-medium text-white hover:bg-emerald-500"
                                OnClick="@this.OnAnswerClickedAsync">
                         ✓ Answer
                     </AppButton>
                     <AppButton CssClass="rounded-full bg-red-600 px-6 py-3 font-medium text-white hover:bg-red-500"
-                               OnClick="@this.OnDeclineClickedAsync">
+                               OnClick="@this.OnHangupClickedAsync">
                         ✕ Decline
                     </AppButton>
                 }
-                else if (this.ViewService.State == CallScreenState.Active)
+                else if (this.Phone.IsInCall)
                 {
-                    <AppButton CssClass="@($"rounded-full px-6 py-3 font-medium text-white {(this.ViewService.IsMuted ? "bg-indigo-600" : "bg-slate-700 hover:bg-slate-600")}")"
+                    <AppButton CssClass="@($"rounded-full px-6 py-3 font-medium text-white {(this.Phone.IsMuted ? "bg-indigo-600" : "bg-slate-700 hover:bg-slate-600")}")"
                                OnClick="@this.OnMuteClickedAsync">
-                        @(this.ViewService.IsMuted ? "🔇" : "🎙")
+                        @(this.Phone.IsMuted ? "🔇" : "🎙")
                     </AppButton>
 
-                    @if (this.ViewService.CurrentCallIncludesVideo)
+                    @if (this.Phone.HasLoudspeaker)
                     {
-                        <AppButton CssClass="@($"rounded-full px-6 py-3 font-medium text-white {(this.ViewService.IsVideoMuted ? "bg-slate-700 hover:bg-slate-600" : "bg-indigo-600")}")"
+                        <AppButton CssClass="@($"rounded-full px-6 py-3 font-medium text-white {(this.Phone.IsLoudspeakerOn ? "bg-indigo-600" : "bg-slate-700 hover:bg-slate-600")}")"
+                                   OnClick="@this.OnLoudspeakerClickedAsync">
+                            🔊
+                        </AppButton>
+                    }
+
+                    @if (this.Phone.IncludesVideo)
+                    {
+                        <AppButton CssClass="@($"rounded-full px-6 py-3 font-medium text-white {(this.Phone.IsVideoMuted ? "bg-slate-700 hover:bg-slate-600" : "bg-indigo-600")}")"
                                    OnClick="@this.OnVideoToggleClickedAsync">
-                            @(this.ViewService.IsVideoMuted ? "🚫" : "📷")
+                            @(this.Phone.IsVideoMuted ? "🚫" : "📷")
                         </AppButton>
                         <AppButton CssClass="rounded-full bg-slate-700 px-6 py-3 font-medium text-white hover:bg-slate-600"
                                    OnClick="@this.OnSwitchCameraClickedAsync">
@@ -132,12 +130,4 @@
             </div>
         </section>
     }
-
-    <section class="flex flex-1 flex-col gap-1 overflow-y-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-400">
-        <h2 class="mb-1 text-sm font-medium text-slate-400">Event log</h2>
-        @foreach (string entry in this.ViewService.EventLog)
-        {
-            <p>@entry</p>
-        }
-    </section>
 </div>

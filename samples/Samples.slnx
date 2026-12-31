@@ -9,6 +9,10 @@
     <Project Path="../Ringly.Client.SipSorcery/Ringly.Client.SipSorcery.csproj" />
     <Project Path="../Ringly.Storage.Abstractions/Ringly.Storage.Abstractions.csproj" />
     <Project Path="../Ringly.Twilio/Ringly.Twilio.csproj" />
+    <Project Path="../Ringly.Client/Ringly.Client.csproj" />
+    <Project Path="../Ringly.Client.Audio/Ringly.Client.Audio.csproj" />
+    <Project Path="../Ringly.Client.Avalonia/Ringly.Client.Avalonia.csproj" />
+    <Project Path="../Ringly.Client.Maui/Ringly.Client.Maui.csproj" />
   </Folder>
   <Project Path="Ringly.Samples.BlazorHybrid/Ringly.Samples.BlazorHybrid.csproj" />
   <Project Path="Ringly.Samples.BlazorServer/Ringly.Samples.BlazorServer.csproj" />
@@ -16,4 +20,5 @@
   <Project Path="Ringly.Samples.Maui/Ringly.Samples.Maui.csproj" />
   <Project Path="Ringly.Samples.WebApi/Ringly.Samples.WebApi.csproj" />
   <Project Path="Ringly.Samples.WebApi.Tests.Unit/Ringly.Samples.WebApi.Tests.Unit.csproj" />
+  <Project Path="Ringly.Samples.Avalonia/Ringly.Samples.Avalonia.csproj" />
 </Solution>

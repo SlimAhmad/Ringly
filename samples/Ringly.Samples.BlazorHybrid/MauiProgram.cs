@@ -1,18 +1,17 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Microsoft.Maui.Devices;
-using Plugin.Maui.Audio;
-using Shiny;
-using Ringly.Client.Abstractions;
-using Ringly.Client.SipSorcery;
 using Ringly.Samples.BlazorHybrid.Brokers.Apis;
 using Ringly.Samples.BlazorHybrid.ViewServices.Agents;
 using Ringly.Samples.BlazorHybrid.ViewServices.Calls;
 using Ringly.Samples.BlazorHybrid.ViewServices.Departments;
 using Ringly.Samples.BlazorHybrid.ViewServices.Recordings;
 using Ringly.Samples.BlazorHybrid.ViewServices.Support;
-using Ringly.Samples.Maui;
+using Shiny;
+using SIPSorceryMedia.Abstractions;
+#if WINDOWS
+using Ringly.Samples.Maui.Platforms.Windows;
+#elif ANDROID
+using Ringly.Samples.Maui.Platforms.Android;
+#endif
 
 namespace Ringly.Samples.BlazorHybrid;
 
@@ -21,8 +20,10 @@ public static class MauiProgram
     public static MauiApp CreateMauiApp()
     {
         var builder = MauiApp.CreateBuilder();
+
         builder
             .UseMauiApp<App>()
+            .UseShinyCamera()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -30,61 +31,28 @@ public static class MauiProgram
 
         builder.Services.AddMauiBlazorWebView();
         builder.Services.AddTransient<MainPage>();
-        builder.AddAudio();
-        builder.UseShinyCamera();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();
 #endif
 
-#if ANDROID
-        string logDir = Android.App.Application.Context.GetExternalFilesDir(null)?.AbsolutePath ?? FileSystem.AppDataDirectory;
-#else
-        string logDir = FileSystem.AppDataDirectory;
-#endif
-        builder.Logging.AddProvider(new FileLoggerProvider(Path.Combine(logDir, "ringly-debug.log")));
-        builder.Logging.SetMinimumLevel(LogLevel.Trace);
-
-        // Same dev-stack/network configuration as Ringly.Samples.Maui's MauiProgram.cs — see that
-        // file's own extensive comments for why each of these is needed (host resolution differs
-        // by platform/emulator-vs-device, ICE/TURN bind-address quirks, etc.). Kept as a separate
-        // copy (not shared) since each sample app is its own MAUI process with its own DI
-        // container; edit both if your dev stack's address changes.
-        // ringly:lan-ip
-        const string CurrentLanHostAddress = "192.168.1.92";
-
-        string host = DeviceInfo.Platform == DevicePlatform.Android
-            ? (DeviceInfo.Current.DeviceType == DeviceType.Virtual ? "10.0.2.2" : CurrentLanHostAddress)
-            : "localhost";
-
-        builder.Services.Configure<SipSorceryCallOptions>(options =>
+        // The whole phone: signing in, calls, microphone, speaker, echo cancelling and ringtones.
+        builder.Services.AddRinglyPhone(options =>
         {
-            options.RegistrarHost = $"{host}:5060";
-            options.RegistrationExpirySeconds = 120;
-
-            string iceServerHost = DeviceInfo.Platform == DevicePlatform.Android ? host : CurrentLanHostAddress;
-            options.IceServerUrls = [$"turn:{iceServerHost}:3478"];
+            options.Server = $"ws://{ServerHost}:8088/ws";
+            options.IceServerUrls = [$"turn:{ServerHost}:3478"];
             options.IceServerUsername = "ringly";
             options.IceServerCredential = "ringly-dev-turn";
+        })
+        .UseMaui();
 
-#if WINDOWS
-            options.BindAddress = CurrentLanHostAddress;
-#elif ANDROID
-            string? androidWifiAddress = GetAndroidWifiIPv4Address();
+        // Only for video calls. Leave this out for a phone that makes voice calls.
+        AddVideo(builder.Services);
 
-            if (androidWifiAddress is not null)
-            {
-                options.BindAddress = androidWifiAddress;
-            }
-#endif
-        });
-
-        // Ringly.Samples.WebApi's own default dev port (Properties/launchSettings.json) — same
-        // host-resolution rules as the SIP registrar above (this app and the WebApi are assumed
-        // to run on the same dev machine/network).
+        // Ringly.Samples.WebApi, on the same computer.
         builder.Services.Configure<SupportApiOptions>(options =>
-            options.BaseUrl = $"http://{host}:5000");
+            options.BaseUrl = $"http://{ServerHost}:5000");
 
         builder.Services.AddSingleton<ISupportApiBroker, SupportApiBroker>();
         builder.Services.AddSingleton<ISupportViewService, SupportViewService>();
@@ -98,92 +66,57 @@ public static class MauiProgram
         builder.Services.AddSingleton<IRecordingApiBroker, RecordingApiBroker>();
         builder.Services.AddSingleton<IRecordingViewService, RecordingViewService>();
 
-#if WINDOWS
-        // Real microphone/speaker access via the MAUI sample's CustomWindowsAudioEndPoint (linked
-        // into this project — see the csproj's own comment).
-        var audioEncoder = new SIPSorcery.Media.AudioEncoder();
-        var windowsAudioEndPoint = new Ringly.Samples.Maui.Platforms.Windows.CustomWindowsAudioEndPoint(audioEncoder);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IAudioSource>(windowsAudioEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IAudioSink>(windowsAudioEndPoint);
-
-        // Video counterpart — needs a native CameraView attached (see MainPage.xaml/.xaml.cs),
-        // which is why this is registered as its own concrete singleton (not just under the
-        // IVideoSource/IVideoSink abstractions) — MainPage resolves it directly via DI to call
-        // AttachCameraView, the same way Ringly.Samples.Maui's CallPage does.
-        var windowsVideoEndPoint = new Ringly.Samples.Maui.Platforms.Windows.CustomWindowsVideoEndPoint();
-        builder.Services.AddSingleton(windowsVideoEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IVideoSource>(windowsVideoEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IVideoSink>(windowsVideoEndPoint);
-        builder.Services.AddSingleton<IVideoFramePreviewSource, WindowsVideoFramePreviewSource>();
-#elif ANDROID
-        var androidAudioEncoder = new SIPSorcery.Media.AudioEncoder();
-        var androidAudioEndPoint = new Ringly.Samples.Maui.Platforms.Android.AndroidAudioEndPoint(androidAudioEncoder);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IAudioSource>(androidAudioEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IAudioSink>(androidAudioEndPoint);
-
-        // Headless CameraX capture — see AndroidCameraXVideoEndPoint's own class comment and
-        // MainPage.xaml's comment for why Android doesn't need a native CameraView attached the
-        // way Windows does.
-        var androidVideoEndPoint = new Ringly.Samples.Maui.Platforms.Android.AndroidCameraXVideoEndPoint();
-        builder.Services.AddSingleton(androidVideoEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IVideoSource>(androidVideoEndPoint);
-        builder.Services.AddSingleton<SIPSorceryMedia.Abstractions.IVideoSink>(androidVideoEndPoint);
-        builder.Services.AddSingleton<Ringly.Samples.Maui.Platforms.Android.IAndroidVideoCaptureEndPoint>(androidVideoEndPoint);
-        builder.Services.AddSingleton<IVideoFramePreviewSource, AndroidVideoFramePreviewSource>();
-#endif
-
-        builder.Services.AddSingleton<ICallClient, SipSorceryCallClient>();
-
-        // The single dependency CallScreen (the Core Component) integrates with — see
-        // ICallViewService.cs's own comment.
         builder.Services.AddSingleton<ICallViewService, CallViewService>();
 
-        MauiApp app = builder.Build();
-
-        SIPSorcery.LogFactory.Set(app.Services.GetRequiredService<ILoggerFactory>());
-
-        // SipSorceryCallClient reads IOptions<SipSorceryCallOptions> in its constructor;
-        // resolving it eagerly here means any registration failure surfaces at startup, not
-        // mid-call.
-        _ = app.Services.GetRequiredService<IOptions<SipSorceryCallOptions>>();
-
-        return app;
+        return builder.Build();
     }
 
-#if ANDROID
-    // See Ringly.Samples.Maui's MauiProgram.cs for the full explanation of why this reads the
-    // device's Wi-Fi IPv4 address this way (deprecated-but-functional API, broad catch for a
-    // startup-time best-effort read with a safe null fallback).
-    private static string? GetAndroidWifiIPv4Address()
+    // The computer that runs the docker folder's phone server. An Android emulator reaches that
+    // computer at 10.0.2.2. A real phone needs the computer's own address on your network, which
+    // docker/update-network-ip.ps1 writes here.
+    private static string ServerHost
     {
-        int rawAddress;
-
-        try
+        get
         {
-            using var wifiManager = global::Android.App.Application.Context
-                .GetSystemService(global::Android.Content.Context.WifiService) as global::Android.Net.Wifi.WifiManager;
+            // ringly:lan-ip
+            const string LanHost = "192.168.1.10";
 
-            rawAddress = wifiManager?.ConnectionInfo?.IpAddress ?? 0;
+            return (DeviceInfo.Platform == DevicePlatform.Android, DeviceInfo.DeviceType) switch
+            {
+                (true, DeviceType.Virtual) => "10.0.2.2",
+                (true, _) => LanHost,
+                _ => "localhost"
+            };
         }
-        catch (Exception)
-        {
-            return null;
-        }
-
-        if (rawAddress == 0)
-        {
-            return null;
-        }
-
-        var addressBytes = new byte[]
-        {
-            (byte)(rawAddress & 0xFF),
-            (byte)((rawAddress >> 8) & 0xFF),
-            (byte)((rawAddress >> 16) & 0xFF),
-            (byte)((rawAddress >> 24) & 0xFF)
-        };
-
-        return new System.Net.IPAddress(addressBytes).ToString();
     }
+
+    // A camera to send from and a decoder for what arrives, from the MAUI sample. Ringly picks them
+    // up by itself.
+    private static void AddVideo(IServiceCollection services)
+    {
+#if WINDOWS
+        services.AddSingleton<CustomWindowsVideoEndPoint>();
+
+        services.AddSingleton<IVideoSource>(provider =>
+            provider.GetRequiredService<CustomWindowsVideoEndPoint>());
+
+        services.AddSingleton<IVideoSink>(provider =>
+            provider.GetRequiredService<CustomWindowsVideoEndPoint>());
+
+        services.AddSingleton<IVideoFramePreviewSource, WindowsVideoFramePreviewSource>();
+#elif ANDROID
+        services.AddSingleton<AndroidCameraXVideoEndPoint>();
+
+        services.AddSingleton<IAndroidVideoCaptureEndPoint>(provider =>
+            provider.GetRequiredService<AndroidCameraXVideoEndPoint>());
+
+        services.AddSingleton<IVideoSource>(provider =>
+            provider.GetRequiredService<AndroidCameraXVideoEndPoint>());
+
+        services.AddSingleton<IVideoSink>(provider =>
+            provider.GetRequiredService<AndroidCameraXVideoEndPoint>());
+
+        services.AddSingleton<IVideoFramePreviewSource, AndroidVideoFramePreviewSource>();
 #endif
+    }
 }

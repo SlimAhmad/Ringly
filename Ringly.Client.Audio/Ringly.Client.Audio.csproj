@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
+  </ItemGroup>
+
+  <!-- Android cancels echo itself. This package's Android library also lacks the 16 KB page size
+       that Google Play asks for. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0-android'">
+    <Compile Remove="EchoCanceller.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net11.0-android'">
+    <PackageReference Include="SoundFlow.Extensions.WebRtc.Apm" Version="1.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ringly.Client\Ringly.Client.csproj" />
+    <ProjectReference Include="..\Ringly.Client.SipSorcery\Ringly.Client.SipSorcery.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ringly.Client.Tests.Acceptance" />
+    <InternalsVisibleTo Include="Ringly.Client.Tests.Unit" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 
     <PropertyGroup>
         <!-- Android + Windows only for this sample — matches Ringly.Samples.Maui, no iOS/MacCatalyst. -->
@@ -34,9 +34,7 @@
         <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
         <WindowsPackageType>None</WindowsPackageType>
 
-        <!-- 24.0, the lowest version .NET 11 supports: matches Ringly.Samples.Maui's
-             AndroidAudioEndPoint/AndroidVideoEndPoint requirement (AudioTrack.Builder/AudioAttributes
-             for correct VoIP audio routing needs API 23+). -->
+        <!-- The lowest version .NET 11 supports. -->
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
         <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
@@ -66,9 +64,6 @@
         <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
-        <!-- Cross-platform (Android + Windows) audio playback for the dial/ring tones — same
-             package/purpose as Ringly.Samples.Maui's csproj. -->
-        <PackageReference Include="Plugin.Maui.Audio" Version="4.0.0" />
         <!-- Camera capture for video calling — CameraView is only actually used on Windows here
              (see MainPage.xaml's own comment); Android's video capture is headless (CameraX
              directly, no Shiny CameraView), but UseShinyCamera() still needs this package
@@ -81,35 +76,20 @@
         <PackageReference Include="RESTFulSense" Version="3.2.0" />
     </ItemGroup>
 
-    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-        <!-- Real microphone/speaker access for the Windows target — see NAudio's own comment on
-             Ringly.Samples.Maui's csproj for why this hand-rolls WASAPI capture directly. -->
-        <PackageReference Include="NAudio" Version="3.0.0" />
+    <ItemGroup>
+        <ProjectReference Include="..\..\Ringly.Client.Maui\Ringly.Client.Maui.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Ringly.Client.Abstractions\Ringly.Client.Abstractions.csproj" />
-        <ProjectReference Include="..\..\Ringly.Client.SipSorcery\Ringly.Client.SipSorcery.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <!-- Reuses Ringly.Samples.Maui's platform audio endpoints directly (same hand-rolled
-             WASAPI/AudioRecord+AudioTrack capture/render code, same Ringly.Samples.Maui.Platforms.*
-             namespace) rather than duplicating them — per the plan, this sample shares the same
-             platform endpoints as the MAUI sample, only the UI layer (Razor vs. XAML) differs.
-             Video endpoint reuse (CustomWindowsVideoEndPoint/AndroidVideoEndPoint/
-             AndroidCameraXVideoEndPoint) lands in a follow-up slice alongside the video call UI. -->
-        <Compile Include="..\Ringly.Samples.Maui\FileLogger.cs" Link="FileLogger.cs" />
-        <Compile Include="..\Ringly.Samples.Maui\ToneGenerator.cs" Link="ToneGenerator.cs" />
+        <!-- Video comes from the MAUI sample: the two differ only in their screens. -->
+        <Compile Include="..\Ringly.Samples.Maui\Bitmap.cs" Link="Bitmap.cs" />
     </ItemGroup>
 
     <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-        <Compile Include="..\Ringly.Samples.Maui\Platforms\Windows\CustomWindowsAudioEndPoint.cs" Link="Platforms\Windows\CustomWindowsAudioEndPoint.cs" />
         <Compile Include="..\Ringly.Samples.Maui\Platforms\Windows\CustomWindowsVideoEndPoint.cs" Link="Platforms\Windows\CustomWindowsVideoEndPoint.cs" />
     </ItemGroup>
 
     <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-        <Compile Include="..\Ringly.Samples.Maui\Platforms\Android\AndroidAudioEndPoint.cs" Link="Platforms\Android\AndroidAudioEndPoint.cs" />
         <!-- Headless CameraX capture (no Shiny CameraView needed) — see MainPage.xaml's own
              comment for why Android and Windows take different capture paths in this sample. -->
         <Compile Include="..\Ringly.Samples.Maui\Platforms\Android\AndroidCameraXVideoEndPoint.cs" Link="Platforms\Android\AndroidCameraXVideoEndPoint.cs" />
