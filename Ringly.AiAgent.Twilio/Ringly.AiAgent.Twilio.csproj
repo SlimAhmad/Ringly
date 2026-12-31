@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>AI voice agents on calls through Twilio ConversationRelay.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Raw WebSocket accept/read-loop plumbing (ConversationRelayWebSocketMiddleware) needs
          ASP.NET Core's WebSocket middleware types — plain class library, consuming app's own

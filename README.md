@@ -112,3 +112,12 @@ rather than mocks:
 cd docker
 docker compose up -d
 ```
+
+## Releasing
+
+All packages share the version in `Directory.Build.props`. Raise it, then:
+
+```bash
+dotnet pack Ringly.slnx -c Release -o packages
+dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key YOUR_KEY
+```

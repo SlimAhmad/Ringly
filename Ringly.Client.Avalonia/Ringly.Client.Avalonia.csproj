@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>A complete phone for Avalonia apps in one line: SIP calls with microphone, speaker, echo cancelling and ringtones.</Description>
     <TargetFramework />
     <TargetFrameworks>net11.0;net11.0-android</TargetFrameworks>
     <SupportedOSPlatformVersion Condition="'$(TargetFramework)' == 'net11.0-android'">24.0</SupportedOSPlatformVersion>

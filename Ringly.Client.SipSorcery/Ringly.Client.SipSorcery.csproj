@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>A SIP and WebRTC client for .NET apps, built on SIPSorcery.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="SIPSorcery" Version="11.0.1" />
     <PackageReference Include="SIPSorceryMedia.Abstractions" Version="11.0.1" />

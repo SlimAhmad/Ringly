@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The contracts for calling ordinary phone numbers through a SIP trunk, with spending limits.</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Ringly.Abstractions\Ringly.Abstractions.csproj" />
   </ItemGroup>
