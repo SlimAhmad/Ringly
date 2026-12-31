@@ -45,7 +45,14 @@ database, not just a fresh one). Five extensions, seeded with these passwords:
 | `1003` | `ringly-dev-1003` | `ride_hailing` (spare) |
 | `1004` | `ringly-dev-1004` | `ride_hailing` (spare) |
 
-`1000`/`1001` are used by `samples/Ringly.Samples.Maui`'s two-instance call demo.
+## Numbers to call
+
+| Number | Who answers |
+|---|---|
+| `600` | An echo: you hear yourself. The quickest way to check a phone's sound |
+| `*1001` | The phone signed in as `1001`, directly. Works for any extension |
+| `1001` | `Ringly.Samples.WebApi`, which has to be running, and puts the call through |
+| `1002` | The Dograh AI agent, once set up, see below |
 
 New extensions made through `ICallProvisioningService` work against this stack too. An
 upstream Asterisk bug ([asterisk/asterisk#1655](https://github.com/asterisk/asterisk/issues/1655))
@@ -72,7 +79,8 @@ STUN/TURN server (`coturn/coturn:4.17.2-r0-alpine`), covers the client→Asteris
 
 Verified locally: `turnutils_stunclient` returns a reflexive address; `turnutils_uclient` with the dev credentials authenticates and allocates (a same-container loopback peer channel-bind then fails with 403 — coturn's normal `no-loopback-peers` default, not an auth failure); wrong credentials are rejected outright.
 
-**ICE config wiring** — `Ringly.Client.SipSorcery`'s `SipSorceryCallOptions` now has `IceServerUrls`/`IceServerUsername`/`IceServerCredential`; `SipSorceryCallClient` builds an `RTCConfiguration` from them and passes it into every `RTCPeerConnection` it creates.
+**In your app**: set `IceServerUrls`, `IceServerUsername` and `IceServerCredential` in
+`AddRinglyPhone`, see [docs/client.md](../docs/client.md).
 
 ## Tunneling for a real remote device (opt-in)
 
@@ -81,8 +89,8 @@ machine's IP, but a genuinely remote device (different network entirely) needs a
 Use [playit.gg](https://playit.gg), not ngrok — confirmed by testing: ngrok has no UDP support
 at any tier, and this Asterisk image's pjproject build has no TCP transport compiled in either
 (`pjsip show transports` never lists one no matter what's configured), so the two are
-incompatible with each other. playit.gg tunnels UDP directly, matching the transport
-`samples/Ringly.Samples.Maui` already uses.
+incompatible with each other. playit.gg tunnels UDP directly, which
+the phone uses when its `Server` is a plain `host:port`.
 
 ```bash
 # one-time: sign up / log in at playit.gg, claim an agent, copy its secret key into docker/.env:
@@ -93,7 +101,7 @@ docker compose --profile tunnel up -d playit
 Then, in the playit.gg dashboard, add a UDP tunnel for the agent pointing at local address
 `asterisk:5060` (the `playit` container shares this file's default Compose network, so the
 service name resolves) — the dashboard shows the public host:port to point a remote MAUI
-instance's `RegistrarHost` at. (playit.gg's own dashboard-generated run command uses
+instance's `Server` at. (playit.gg's own dashboard-generated run command uses
 `--net=host` instead; confirmed by testing that doesn't work under Docker Desktop on Windows —
 a probe sent from inside a `network_mode: host` container to `localhost:5060` never reached
 Asterisk, even though a listener was visible on that port from the same namespace. The default
